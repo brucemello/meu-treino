@@ -3,3 +3,7 @@
 Aplicativo de treino para instalar no celular. Funciona sem internet, e os treinos ficam só no aparelho.
 
 No iPhone: abra o endereço no Safari, toque em Compartilhar e em "Adicionar à Tela de Início".
+
+Ilustrações dos exercícios: [Everkinetic](https://github.com/everkinetic/data), licença CC BY-SA 4.0. Detalhes em `exercicios/LICENCA.md`.
+
+Depois de mudar qualquer arquivo, rode `python3 ferramentas/gera-sw.py` para o celular receber a versão nova.
