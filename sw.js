@@ -1,0 +1,5 @@
+// Deixa o app funcionando sem internet. A versão muda a cada alteração.
+const V='treino-d0fa8f4282',A=['./', 'index.html', 'local.js', 'manifest.webmanifest', 'icone-180.png', 'icone-192.png', 'icone-512.png', 'fontes/barlow-condensed-latin-600-normal.woff2', 'fontes/barlow-condensed-latin-700-normal.woff2', 'fontes/barlow-latin-400-normal.woff2', 'fontes/barlow-latin-500-normal.woff2', 'fontes/barlow-latin-600-normal.woff2'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(A.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('treino-')&&n!==V).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;e.respondWith(caches.open(V).then(c=>c.match(e.request,{ignoreSearch:true})).then(r=>r||fetch(e.request)))});

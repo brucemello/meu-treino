@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Meu treino</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Meu treino">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#17181a">
+<meta name="robots" content="noindex"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" href="icone-192.png">
+<style>
+@font-face{font-family:'Barlow';font-weight:400;font-display:swap;src:url(fontes/barlow-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:500;font-display:swap;src:url(fontes/barlow-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:600;font-display:swap;src:url(fontes/barlow-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:600;font-display:swap;src:url(fontes/barlow-condensed-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:700;font-display:swap;src:url(fontes/barlow-condensed-latin-700-normal.woff2) format('woff2')}
+html{-webkit-text-size-adjust:100%}:root{padding-top:env(safe-area-inset-top,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}#bk{margin-top:30px;border-top:1px solid var(--line);padding-top:14px}#bk .row{margin-top:10px}#bkin{position:absolute;opacity:0;width:1px;height:1px}#dica{background:var(--soft);padding:12px 14px;border-radius:8px}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17181a);--ink:light-dark(#17181a,#f4f3f0);--mut:light-dark(#5b5d62,#aeb0b5);--line:light-dark(#d9d9d6,#3a3c40);--soft:light-dark(#f3f2ee,#232528);--superior:light-dark(#d3203a,#ee4358);--inferior:light-dark(#1b5bcb,#4d8bf5);--funcional:#f5b700}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1160px;margin:auto;padding-block:24px 96px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));display:grid;grid-template-columns:minmax(0,1fr);gap:36px}
+h1,h2,h3,.n{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:36px}h2{font-size:32px}h3{font-size:22px}p{margin:0}
+.mut{color:var(--mut);font-size:14px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:1.5px solid var(--line);background:none;border-radius:8px;padding:6px 14px;font-weight:600}
+button:hover{border-color:var(--ink)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--inferior);outline-offset:2px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{justify-content:space-between}
+#cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:14px}
+#cal>span{text-align:center;font-size:14px;color:var(--mut);padding-block:4px}
+.day{border:0;padding:3px;border-radius:12px;display:grid;place-items:center;min-height:0;aspect-ratio:1}
+.day[aria-pressed=true]{background:var(--ink)}
+.pl{width:100%;max-width:64px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:var(--f,transparent)}
+.pl b{border-radius:50%;width:var(--h,100%);aspect-ratio:1;display:grid;place-items:center;background:var(--bg);font:600 clamp(15px,4vw,20px)/1 "Barlow Condensed","Arial Narrow",sans-serif}
+.hoje b{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:3px}
+#res{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:18px;border-top:3px solid var(--ink);padding-top:12px}
+#res .n{font-size:34px;display:block}#res span{font-size:14px;line-height:1.2;display:block}
+#res i,.ex i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px}
+#gr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 14px}
+#gr button{border:2px solid var(--c);padding:8px 4px;min-height:56px;line-height:1.15}
+#gr button[aria-pressed=true]{background:var(--c);color:var(--t)}
+#sug h3{font-size:19px;margin:12px 0 6px}#sug div{display:flex;flex-wrap:wrap;gap:8px}#sug button{font-weight:500;background:var(--soft);border-color:transparent}
+#sug button:hover{border-color:var(--ink)}
+#pr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}#pr button{text-align:left;background:var(--ink);color:var(--bg);border-color:var(--ink);line-height:1.25;padding:10px 12px}#pr span{display:block;font-weight:400;font-size:14px}
+.cf{border:0;padding:0;margin-top:4px;text-decoration:underline;text-underline-offset:3px}.como{background:var(--soft);border-radius:8px;padding:12px 14px}.como ol{margin:0 0 6px;padding-left:20px}.como li{padding-block:2px}.como a{color:inherit;font-weight:600;display:inline-block;padding-block:10px}
+form{display:flex;gap:8px;margin-top:10px}
+input,select{height:44px;width:100%;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);padding:0 10px;font-size:16px}
+#lista{list-style:none;padding:0;margin:16px 0 0;border-top:3px solid var(--ink)}
+.ex{padding:14px 0;border-bottom:1px solid var(--line)}
+.ex .top{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:10px;align-items:center}
+.ck{border-radius:50%;border:3px solid var(--c);width:44px;padding:0;display:grid;place-items:center}
+.ck svg{visibility:hidden}.ck[aria-pressed=true]{background:var(--c);color:var(--t)}.ck[aria-pressed=true] svg{visibility:visible}
+.del{border:0;padding:0;display:grid;place-items:center;color:var(--mut)}
+.f{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.7fr);gap:8px;margin-top:10px}
+.f label{font-size:14px;color:var(--mut)}.f input,.f select{color:var(--ink);padding:0 8px;margin-top:2px}
+#addb{flex:none}.f select{appearance:none;text-align:center;padding:0 4px}
+@media(max-width:480px){.f{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.9fr);gap:6px}}
+.tp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:4px}
+#vazio{padding:22px 0}
+#acoes{margin-top:16px}#acoes button.ok{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#copia{margin-top:12px}#copia input{flex:1 1 150px;width:auto}
+#post{margin-top:26px;border-top:3px solid var(--ink);padding-top:14px}#fotoin{position:absolute;opacity:0;width:1px;height:1px;padding:0;border:0}
+.foto{display:inline-flex;align-items:center;min-height:44px;margin-top:10px;padding:6px 16px;border-radius:8px;border:1.5px solid var(--ink);font-weight:600;cursor:pointer}#fotoin:focus-visible+*,.foto:focus-within{outline:3px solid var(--inferior)}.foto.off{opacity:.45;pointer-events:none}
+#cartao img{display:block;width:100%;max-width:420px;border-radius:12px;margin:14px 0 12px}#cartao .ok{background:var(--ink);color:var(--bg);border-color:var(--ink)}#fotoav{margin-top:8px}#soresumo{margin-top:10px}
+#av{background:var(--funcional);color:#17181a;padding:10px 14px;border-radius:8px;font-weight:500}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));margin:auto;max-width:420px;background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 8px 8px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px}
+#toast button{border-color:currentColor}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:56px}#av{grid-column:1/-1}}
+</style>
+</head><body>
+<main>
+<p id="dica" hidden>Para instalar no iPhone: abra no Safari, toque em Compartilhar e em Adicionar à Tela de Início.</p>
+<p id="av" role="status" hidden></p>
+<section aria-label="Calendário">
+<h1>Meu treino</h1>
+<div class="row sp" style="margin-top:14px"><h3 id="mes"></h3><div class="row"><button id="ant" aria-label="Mês anterior">‹</button><button id="hj">Hoje</button><button id="prox" aria-label="Próximo mês">›</button></div></div>
+<div id="cal"></div>
+<p class="mut" style="margin-top:10px">Anel fino: treino planejado. Anel médio: feito em parte. Anilha cheia: tudo feito.</p>
+<div id="res"></div>
+<div id="bk"><h3>Cópia de segurança</h3><p class="mut">Os treinos ficam só neste aparelho. Salve uma cópia de vez em quando.</p>
+<div class="row"><button id="bkf">Salvar cópia</button><button id="bkv">Restaurar cópia</button></div><label class="sr" for="bkin">Arquivo da cópia</label><input type="file" id="bkin" accept=".json,application/json" tabindex="-1"><p class="mut" id="bkm" role="status"></p></div>
+</section>
+<section aria-label="Treino do dia">
+<div class="row sp"><h2 id="dia"></h2><p class="mut" id="prog"></p></div>
+<ul id="lista"></ul>
+<p id="vazio" class="mut">Nenhum exercício neste dia ainda.</p>
+<div id="acoes" class="row"><button class="ok" id="todos">Marcar tudo como feito</button><button id="cpb" aria-expanded="false">Copiar para outro dia</button></div>
+<div id="copia" class="row" hidden><label class="sr" for="cpd">Copiar para</label><input type="date" id="cpd"><button id="cpok">Copiar</button></div>
+<div id="post" hidden>
+<h3>Imagem para o GymRats</h3>
+<p class="mut" id="postd"></p>
+<label class="foto" for="fotoin" id="fotol">Tirar ou escolher foto</label><input type="file" id="fotoin" accept="image/*"> <button id="soresumo">Só o resumo, sem foto</button>
+<div id="cartao" hidden><img id="fotoimg" alt="Imagem com o resumo do treino"><div class="row"><button class="ok" id="fotos">Compartilhar ou salvar</button><button id="legenda">Copiar legenda</button></div><p class="mut" id="fotoav" role="status"></p></div>
+</div>
+<h3 style="margin-top:26px">Treinos prontos</h3>
+<div id="pr"></div>
+<h3 style="margin-top:20px">Ou monte o seu</h3>
+<div id="gr"></div>
+<p class="mut">Toque em um exercício para colocar no dia</p>
+<div id="sug"></div>
+<form id="fnovo"><label class="sr" for="novo">Outro exercício</label><input id="novo" maxlength="60" placeholder="Outro exercício" autocomplete="off"><button id="addb">Adicionar</button></form>
+</section>
+</main>
+<div id="toast" role="status" hidden><span></span><button id="undo">Desfazer</button></div>
+<script src="local.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),p2=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const parse=s=>{const[a,m,d]=s.split('-').map(Number);return new Date(a,m-1,d||1)};
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const G={superior:{n:'Membro superior',s:'Superior',t:'#fff'},inferior:{n:'Membro inferior',s:'Inferior',t:'#fff'},funcional:{n:'Funcional',s:'Funcional',t:'#17181a'}};
+const K=Object.keys(G);
+// grupo | foco | nome | t = por tempo | passos
+const EX=`superior|Braço|Rosca direta||Em pé, segure a barra com as palmas para a frente e os cotovelos junto ao corpo.|Suba dobrando só os cotovelos, sem balançar o tronco.|Desça devagar até quase esticar os braços.
+superior|Braço|Rosca alternada||Em pé, um halter em cada mão, braços ao lado do corpo.|Suba um braço girando a palma para cima e desça devagar.|Repita com o outro. As repetições são por braço.
+superior|Braço|Rosca martelo||Segure os halteres com as palmas viradas uma para a outra.|Suba sem girar o punho, com os cotovelos parados.|Desça controlando o peso.
+superior|Braço|Rosca concentrada||Sentado, apoie o cotovelo na parte interna da coxa.|Suba o halter até perto do ombro e segure um instante.|Desça devagar. As repetições são por braço.
+superior|Braço|Tríceps na corda||De frente para a polia alta, segure a corda com os cotovelos junto ao corpo.|Empurre para baixo até esticar os braços e abra a corda no final.|Volte devagar, sem deixar os cotovelos subirem.
+superior|Braço|Tríceps testa||Deitado no banco, segure a barra com os braços esticados acima do peito.|Dobre só os cotovelos e desça a barra em direção à testa, com controle.|Estique os braços de volta, sem abrir os cotovelos.
+superior|Braço|Tríceps francês||Sentado, segure um halter com as duas mãos acima da cabeça.|Desça o halter atrás da cabeça dobrando os cotovelos.|Suba até esticar os braços, sem arquear a lombar.
+superior|Braço|Tríceps no banco||Apoie as mãos na borda do banco, atrás do corpo, com as pernas à frente.|Desça dobrando os cotovelos até perto de 90 graus, com as costas rentes ao banco.|Empurre para subir. Pare se o ombro incomodar.
+superior|Peito|Supino reto||Deitado, pés no chão e escápulas juntas no banco.|Desça a barra com controle até a linha do peito.|Empurre até esticar os braços. Com carga alta, peça ajuda a alguém.
+superior|Peito|Supino inclinado||Banco inclinado perto de 30 graus, escápulas juntas.|Desça o peso até a parte alta do peito.|Empurre para cima sem tirar os ombros do banco.
+superior|Peito|Crucifixo||Deitado, halteres acima do peito e cotovelos levemente dobrados.|Abra os braços até sentir o peito alongar.|Feche como em um abraço, com os cotovelos na mesma posição.
+superior|Peito|Flexão de braço||Mãos um pouco mais abertas que os ombros, corpo reto da cabeça aos pés.|Desça o peito em direção ao chão com o abdômen firme.|Empurre para subir. Para facilitar, apoie os joelhos.
+superior|Costas|Puxada alta||Sentado, segure a barra um pouco mais aberta que os ombros.|Puxe até a parte alta do peito, levando os cotovelos para baixo.|Volte devagar até esticar os braços.
+superior|Costas|Remada curvada||Joelhos levemente dobrados, tronco inclinado e coluna reta.|Puxe a barra em direção ao abdômen, juntando as escápulas.|Desça sem arredondar as costas.
+superior|Costas|Remada baixa||Sentado na polia, coluna reta e joelhos levemente dobrados.|Puxe até o abdômen, com os cotovelos perto do corpo.|Volte esticando os braços, sem jogar o tronco para a frente.
+superior|Ombro|Desenvolvimento de ombros||Sentado, halteres na altura dos ombros.|Empurre para cima até quase esticar os braços.|Desça com controle, sem arquear a lombar.
+superior|Ombro|Elevação lateral||Em pé, halteres ao lado do corpo e cotovelos levemente dobrados.|Suba os braços para os lados até a altura dos ombros.|Desça devagar, sem balançar.
+superior|Ombro|Elevação frontal||Em pé, halteres à frente das coxas.|Suba os braços à frente até a altura dos ombros.|Desça devagar, com o tronco parado.
+inferior|Coxa|Agachamento||Pés na largura dos ombros e abdômen firme.|Desça levando o quadril para trás, com os joelhos na direção dos pés.|Suba empurrando o chão, com os calcanhares apoiados.
+inferior|Coxa|Leg press||Costas e quadril bem apoiados, pés na largura dos ombros.|Desça até onde o quadril não sair do encosto.|Empurre sem travar os joelhos no final.
+inferior|Coxa|Cadeira extensora||Alinhe o joelho com o eixo do aparelho.|Estique as pernas e segure um instante.|Desça devagar.
+inferior|Coxa|Mesa flexora||Deitado de bruços, com o apoio logo acima dos calcanhares.|Dobre os joelhos levando o apoio em direção ao glúteo.|Volte devagar, sem tirar o quadril da mesa.
+inferior|Coxa|Stiff||Em pé, peso à frente das coxas e joelhos levemente dobrados.|Leve o quadril para trás e desça o peso rente às pernas, com a coluna reta.|Suba contraindo o glúteo.
+inferior|Glúteo e panturrilha|Elevação pélvica||Costas apoiadas no banco, peso sobre o quadril e pés no chão.|Suba o quadril até alinhar com o tronco e contraia o glúteo.|Desça com controle.
+inferior|Glúteo e panturrilha|Cadeira abdutora||Sentado, costas apoiadas.|Abra as pernas contra o apoio e segure um instante.|Feche devagar, sem deixar o peso bater.
+inferior|Glúteo e panturrilha|Panturrilha||Ponta dos pés no degrau, calcanhares para fora.|Suba o máximo que conseguir e segure um instante.|Desça até sentir alongar.
+funcional|Isometria|Prancha|t|Apoie antebraços e pontas dos pés, com os cotovelos embaixo dos ombros.|Mantenha o corpo reto, com abdômen e glúteos firmes.|Respire normalmente. Pare quando o quadril começar a cair.
+funcional|Isometria|Prancha lateral|t|De lado, apoie o antebraço com o cotovelo embaixo do ombro.|Tire o quadril do chão e deixe o corpo reto.|Segure e troque de lado. O tempo é por lado.
+funcional|Isometria|Isometria de afundo|t|Dê um passo à frente e desça até os dois joelhos ficarem perto de 90 graus.|Pare embaixo, com o tronco reto e o joelho de trás perto do chão.|Segure e troque de perna. O tempo é por perna.
+funcional|Isometria|Cadeira na parede|t|Encoste as costas na parede e desça como se fosse sentar.|Pare com os joelhos perto de 90 graus e os pés inteiros no chão.|Segure sem apoiar as mãos nas coxas.
+funcional|Isometria|Ponte isométrica|t|Deitado de costas, joelhos dobrados e pés no chão.|Suba o quadril até alinhar joelhos, quadril e ombros.|Segure com o glúteo contraído.
+funcional|Isometria|Canoa isométrica|t|Deitado de costas, cole a lombar no chão.|Tire ombros e pernas do chão, com os braços esticados.|Segure. Se a lombar descolar, dobre os joelhos.
+funcional|Isometria|Flexão isométrica|t|Fique na posição de flexão, com o corpo reto.|Desça até a metade e pare, com os cotovelos perto do corpo.|Segure respirando. Para facilitar, apoie os joelhos.
+funcional|Dinâmico|Burpee||Agache e apoie as mãos no chão.|Jogue os pés para trás, em posição de prancha, e volte.|Levante e termine com um salto.
+funcional|Dinâmico|Escalador||Comece na posição de flexão, mãos embaixo dos ombros.|Leve um joelho em direção ao peito e troque rápido.|Mantenha o quadril baixo e o abdômen firme.
+funcional|Dinâmico|Kettlebell swing||Pés afastados, coluna reta, peso à frente.|Leve o quadril para trás e balance o peso entre as pernas.|Estique o quadril com força. O impulso vem do quadril, não dos braços.
+funcional|Dinâmico|Afundo caminhando||Dê um passo à frente e desça até o joelho de trás chegar perto do chão.|Suba já dando o próximo passo.|Mantenha o tronco reto. As repetições são por perna.
+funcional|Dinâmico|Subida no caixote||Apoie o pé inteiro no caixote.|Suba usando a força da perna de cima.|Desça devagar e repita com a outra perna.
+funcional|Dinâmico|Abdominal||Deitado, joelhos dobrados e pés no chão.|Suba os ombros soltando o ar, sem puxar o pescoço.|Desça devagar.
+funcional|Dinâmico|Pular corda|t|Cotovelos perto do corpo, giro feito com os punhos.|Salte baixo, na ponta dos pés.|Caia com os joelhos levemente dobrados.
+funcional|Dinâmico|Corda naval|t|Joelhos dobrados, coluna reta, uma ponta da corda em cada mão.|Suba e desça os braços alternando, para formar ondas.|Mantenha o abdômen firme e o ritmo constante.`.split('\n').map(l=>{const[g,f,n,t,...p]=l.split('|');return{g,f,n,t:!!t,p}});
+const acha=n=>EX.find(e=>e.n===n);
+const PR=[['Perna + braço + isometria',['Agachamento','Leg press','Mesa flexora','Rosca direta','Tríceps na corda','Rosca martelo','Tríceps francês','Prancha','Isometria de afundo']],
+['Braço + isometria',['Rosca direta','Tríceps na corda','Rosca martelo','Tríceps francês','Prancha','Isometria de afundo','Prancha lateral']],
+['Braço + funcional',['Rosca alternada','Tríceps testa','Rosca concentrada','Tríceps no banco','Burpee','Kettlebell swing','Escalador']],
+['Pernas + isometria',['Agachamento','Leg press','Mesa flexora','Panturrilha','Cadeira na parede','Ponte isométrica','Prancha']],
+['Só isometria',['Prancha','Prancha lateral','Isometria de afundo','Cadeira na parede','Canoa isométrica','Ponte isométrica']]];
+const hot=window.claude?.hot;
+function start(s0){
+let sel=s0.sel||iso(new Date()),mes=sel.slice(0,7),gru=s0.gru||'superior';
+let col=null,pronto=false,off=null,timer=0,desfaz=null,tt=0;
+const itens=new Map(),pend=new Map(),fila=new Map(),linhas=new Map();
+hot?.snapshot?.(()=>({sel,gru}));
+const aviso=t=>{$('av').hidden=!t;$('av').textContent=t||''};
+const falha=e=>aviso(e?.code==='quota_exceeded'?'O espaço de armazenamento acabou. Este registro não foi salvo.':'Não consegui salvar a última alteração. Confira a conexão e tente de novo.');
+const val=id=>({...itens.get(id),...pend.get(id)});
+const doDia=d=>[...itens.keys()].map(id=>({id,...val(id)})).filter(x=>x.dia===d&&G[x.grupo]).sort((a,b)=>(a.ord||0)-(b.ord||0));
+// uma gravação por vez em cada exercício
+const enfila=(id,f)=>{const r=(fila.get(id)||Promise.resolve()).then(f);fila.set(id,r.catch(()=>{}));return r};
+function cria(id,o){itens.set(id,o);desenha();return col?enfila(id,()=>col.doc(id).set(o)).catch(e=>{itens.delete(id);desenha();falha(e);throw e}):Promise.resolve()}
+const espera=new Map();let ordem=0;
+function muda(id,o,ms=0){pend.set(id,{...pend.get(id),...o});desenha();clearTimeout(espera.get(id));espera.set(id,setTimeout(()=>grava(id),ms))}
+function grava(id){clearTimeout(espera.get(id));const o=pend.get(id);if(!o||!itens.has(id))return;
+ const fim=()=>{const q={...pend.get(id)};for(const k in o)if(q[k]===o[k])delete q[k];if(Object.keys(q).length)pend.set(id,q);else pend.delete(id)};
+ const ok=()=>{if(itens.has(id))itens.set(id,{...itens.get(id),...o});fim();desenha()};
+ if(!col)return ok();
+ enfila(id,()=>col.doc(id).update(o)).then(ok,e=>{fim();desenha();falha(e)})}
+function apaga(id){const o=val(id);clearTimeout(espera.get(id));pend.delete(id);itens.delete(id);desenha();
+ toast('Exercício removido',()=>cria(id,o).catch(()=>{}));
+ if(col)enfila(id,()=>col.doc(id).delete()).catch(e=>{itens.set(id,o);desenha();falha(e)})}
+function toast(t,f){desfaz=f;$('toast').hidden=false;$('toast').firstChild.textContent=t;$('undo').hidden=!f;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,6000)}
+function assina(){off?.();off=null;itens.clear();if(!col){desenha();return}
+ pronto=false;desenha();clearTimeout(timer);timer=setTimeout(()=>aviso('Os treinos salvos estão demorando para carregar. Continuo tentando.'),10000);
+ off=col.where('mes','==',mes).onSnapshot(s=>{
+  const vivos=new Set(s.docs.map(d=>d.id));
+  for(const d of s.docs)itens.set(d.id,d.data());
+  if(!s.metadata.fromCache){for(const id of [...itens.keys()])if(!vivos.has(id))itens.delete(id);clearTimeout(timer);if(!pronto)aviso('');pronto=true}
+  desenha()},()=>{clearTimeout(timer);aviso('Perdi a ligação com os treinos salvos. Feche e abra a página de novo.')})}
+async function ultimo(nome){const loc=[...itens.keys()].map(val);let v=loc;
+ if(col)try{const s=await Promise.race([col.where('nome','==',nome).get(),new Promise((_,r)=>setTimeout(r,1500))]);v=loc.concat(s.docs.map(d=>d.data()))}catch{}
+ return v.filter(x=>x.nome===nome).sort((a,b)=>a.dia<b.dia?1:-1)[0]}
+async function poe(nome,dia=sel,junto){const b=acha(nome),grupo=b?.g||gru;if(doDia(dia).some(x=>x.nome===nome))return junto||toast(nome+' já está neste dia');
+ const u=await ultimo(nome),t=!!b?.t;if(doDia(dia).some(x=>x.nome===nome))return;
+ cria(crypto.randomUUID(),{dia,mes:dia.slice(0,7),grupo,nome,series:u?.series??3,reps:u?u.reps??null:t?null:12,carga:u?.carga??null,tempo:u?u.tempo??null:t?30:null,un:u?.un||(t?'s':'min'),feito:false,ord:ordem=Math.max(ordem+1,Date.now())}).catch(()=>{})}
+// A foto fica só no aparelho: o cartão é desenhado aqui e nada é enviado.
+let foto=null,cartao=null,salva=null,vez=0;
+const num=v=>String(v).replace('.',','),feitos=()=>doDia(sel).filter(e=>e.feito);
+const dose=e=>[e.series!=null&&e.reps!=null?num(e.series)+' x '+num(e.reps):e.series!=null&&e.tempo!=null?num(e.series)+' x '+num(e.tempo)+' '+(e.un==='s'?'s':'min'):e.series!=null?num(e.series)+(e.series===1?' série':' séries'):e.reps!=null?num(e.reps)+' rep.':'',e.carga?num(e.carga)+' kg':'',e.tempo!=null&&(e.reps!=null||e.series==null)?num(e.tempo)+' '+(e.un==='s'?'s':'min'):''].filter(Boolean).join(', ');
+const titulo=x=>'Treino: '+K.filter(g=>x.some(e=>e.grupo===g)).map(g=>G[g].s.toLowerCase()).join(' + ');
+const dataBR=()=>cap(parse(sel).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}));
+function lerFoto(a){return new Promise((ok,no)=>{const l=new FileReader();l.onerror=no;l.onload=()=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=l.result};l.readAsDataURL(a)})}
+// Sem foto: a barra com uma anilha por exercício feito, e os totais.
+function barra(k,x,W,y0){k.fillStyle='#17181a';k.fillRect(0,0,W,1350);const cor={superior:'#ee4358',inferior:'#4d8bf5',funcional:'#f5b700'},v=x.slice(0,24),n=v.length,h=Math.ceil(n/2),p=Math.min(44,(W*.6)/n-8),alto=Math.min(300,y0*.42),cy=y0*.62,ini=60+50,fim=W-60-50;
+ const caixa=(a,b,w,t,q)=>{k.beginPath();k.roundRect?k.roundRect(a,b,w,t,q):k.rect(a,b,w,t);k.fill()};k.fillStyle='#8a8d93';caixa(60,cy-11,W-120,22,11);
+ v.forEach((e,i)=>{const esq=i<h,longe=esq?h-1-i:i-h,t=alto*(1-longe*.09),a=esq?ini+i*(p+8):fim-(n-i)*(p+8)+8;k.fillStyle='#17181a';k.fillRect(a-4,cy-t/2,p+8,t);k.fillStyle=cor[e.grupo];caixa(a,cy-t/2,p,t,10)});
+ const se=x.reduce((a,e)=>a+(e.series||0),0);k.textBaseline='alphabetic';k.fillStyle='#fff';k.font='700 92px "Barlow Condensed","Arial Narrow",sans-serif';k.fillText(x.length+(x.length===1?' exercício':' exercícios'),60,130);
+ if(se){k.font='500 40px Barlow,system-ui,sans-serif';k.fillStyle='rgba(255,255,255,.8)';k.fillText(num(se)+(se===1?' série':' séries')+' no total',60,188)}}
+async function monta(){const n=++vez,x=feitos();if(!foto||!x.length)return;try{await Promise.all(['700 60px "Barlow Condensed"','600 38px Barlow'].map(f=>document.fonts.load(f)))}catch{}if(n!==vez)return;
+ const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const k=c.getContext('2d'),e=foto==='sem'?1:Math.max(W/foto.width,H/foto.height);
+ const sem=foto==='sem';if(!sem)k.drawImage(foto,(W-foto.width*e)/2,(H-foto.height*e)/2,foto.width*e,foto.height*e);
+ const duas=x.length>7,lin=duas?Math.ceil(x.length/2):x.length,z=duas?Math.min(1,560/(lin*76)):1,passo=duas?76*z:50,alt=lin*passo+210,y0=H-alt;
+ if(sem)barra(k,x,W,y0);else{const d=k.createLinearGradient(0,y0-160,0,y0+60);d.addColorStop(0,'rgba(15,16,18,0)');d.addColorStop(1,'rgba(15,16,18,.82)');k.fillStyle=d;k.fillRect(0,y0-160,W,alt+160)}
+ const cabe=(t,w)=>{if(k.measureText(t).width<=w)return t;while(t.length>1&&k.measureText(t+'…').width>w)t=t.slice(0,-1);return t.trim()+'…'};
+ k.textBaseline='alphabetic';k.fillStyle='#fff';const tt=cap(titulo(x).slice(8));for(let z=80;z>=46;z-=2){k.font='700 '+z+'px "Barlow Condensed","Arial Narrow",sans-serif';if(k.measureText(tt).width<=W-120)break}k.fillText(tt,60,y0+62);
+ k.font='500 34px Barlow,system-ui,sans-serif';k.fillStyle='rgba(255,255,255,.85)';k.fillText(dataBR(),60,y0+112);
+ const cor={superior:'#ee4358',inferior:'#4d8bf5',funcional:'#f5b700'};
+ // Até 7: uma linha para cada. Mais que isso: duas colunas, com as séries embaixo do nome. Sempre entram todos.
+ x.forEach((q,i)=>{const t=dose(q),cl=duas?Math.floor(i/lin):0,x0=60+cl*490,y=y0+178+(duas?i%lin:i)*passo;k.fillStyle=cor[q.grupo];k.beginPath();k.arc(x0+12,y-12*z,11*z,0,7);k.fill();k.fillStyle='#fff';
+  if(duas){k.font='600 '+Math.round(35*z)+'px Barlow,system-ui,sans-serif';k.fillText(cabe(q.nome,425),x0+38,y);k.font='500 '+Math.round(28*z)+'px Barlow,system-ui,sans-serif';k.fillStyle='rgba(255,255,255,.85)';k.fillText(cabe(t,425),x0+38,y+33*z);return}
+  k.font='500 34px Barlow,system-ui,sans-serif';const w=k.measureText(t).width;k.textAlign='right';k.fillText(t,W-60,y);k.textAlign='left';k.font='600 36px Barlow,system-ui,sans-serif';k.fillText(cabe(q.nome,W-60-w-30-100),100,y)});
+ $('fotoimg').src=c.toDataURL('image/jpeg',.9);cartao=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));if(n===vez)$('cartao').hidden=false}
+let assinatura='',pedido=null;
+// #foto-AAAAMMDD-códigos vem do botão de câmera do widget. Nada é gravado antes de a pessoa escolher a foto.
+function doWidget(){const m=/^#foto(?:-(\d{4})(\d\d)(\d\d))?(?:-((?:\d\d)+))?$/.exec(location.hash);if(!m)return;const d=m[1]?m[1]+'-'+m[2]+'-'+m[3]:iso(new Date());if(iso(parse(d))!==d)return;
+ pedido={dia:d,nomes:[...new Set((m[4]||'').match(/../g)||[])].map(i=>EX[+i]?.n).filter(Boolean),rola:true};vai(d)}
+async function traz(){const p=pedido;if(!p||p.dia!==sel)return;pedido=null;for(const n of p.nomes){await poe(n,p.dia,true);const e=doDia(p.dia).find(x=>x.nome===n);if(e&&!e.feito)muda(e.id,{feito:true})}}
+function post(){const t=doDia(sel),x=feitos(),w=pedido?.dia===sel?pedido.nomes.filter(n=>!x.some(e=>e.nome===n)).length:0,espera=carregando||!!col&&!pronto,pode=!espera&&!!(x.length||w),a=JSON.stringify([sel,x.map(e=>[e.nome,dose(e)])]);$('post').hidden=!t.length&&pedido?.dia!==sel;$('fotol').classList.toggle('off',!pode);$('fotoin').disabled=$('soresumo').disabled=!pode;
+ $('postd').textContent=espera?'Carregando…':w?`${w===1?'1 exercício marcado':w+' exercícios marcados'} no widget. Escolha uma opção e ${w===1?'ele entra':'eles entram'} aqui neste dia também.`:x.length?'A imagem sai com o resumo do que você marcou como feito.':'Marque o que você fez para criar a imagem com o resumo.';
+ if(a!==assinatura){$('fotoav').textContent='';const outro=!assinatura.startsWith(JSON.stringify([sel]).slice(0,-1));assinatura=a;if(outro)foto=null;if(!foto||!x.length){vez++;cartao=null;$('cartao').hidden=true;$('fotol').textContent='Tirar ou escolher foto'}else monta()}
+ if(pedido?.rola&&!espera){pedido.rola=false;$('post').scrollIntoView({block:'start'})}}
+$('fotoin').onchange=async e=>{const a=e.target.files[0];e.target.value='';if(!a)return;$('fotoav').textContent='';try{foto=await lerFoto(a);$('fotol').textContent='Trocar foto';await traz();await monta()}catch{toast('Não consegui abrir essa foto. Tente outra.')}};
+$('soresumo').onclick=async()=>{foto='sem';$('fotoav').textContent='';$('fotol').textContent='Tirar ou escolher foto';await traz();await monta()};
+$('fotos').onclick=async()=>{if(!cartao)return;const m=t=>$('fotoav').textContent=t,dica='Segure o dedo na imagem acima para salvar.';if(!salva)return m(dica);
+ try{await salva.save({filename:'treino-'+sel+'.jpg',data:cartao});m('Agora abra o GymRats, faça o check-in e escolha essa foto.')}catch(e){if(e?.code!=='declined')m('Não deu para salvar por aqui. '+dica)}};
+$('legenda').onclick=async()=>{const x=feitos(),t=[titulo(x),...x.map(e=>[e.nome,dose(e)].filter(Boolean).join(': '))].join('\n');try{await navigator.clipboard.writeText(t);$('fotoav').textContent='Legenda copiada. Cole na descrição do check-in.'}catch{$('fotoav').textContent=t}};
+if(window.claude?.use)claude.use('downloads').then(d=>salva=d,()=>{});
+function linha(id){const li=document.createElement('li');li.className='ex';
+ li.innerHTML=`<div class="top"><button class="ck"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M4 11.5l5 5 9-11"/></svg></button><div><h3></h3><span class="mut"></span></div><button class="del"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2"><path d="M4 4l12 12M16 4L4 16"/></svg></button></div><div class="f">${[['series','Séries'],['reps','Repet.'],['carga','Carga kg']].map(([k,n])=>`<label>${n}<input id="${k}-${id}" data-k="${k}" inputmode="decimal" maxlength="6" autocomplete="off"></label>`).join('')}<div class="tp"><label>Tempo<input id="tempo-${id}" data-k="tempo" inputmode="decimal" maxlength="6" autocomplete="off"></label><label>Unidade<select id="un-${id}"><option value="s">seg</option><option value="min">min</option></select></label></div></div><button class="cf" aria-expanded="false">Como fazer</button><div class="como" hidden></div>`;
+ const cf=li.querySelector('.cf'),cm=li.querySelector('.como');cf.onclick=()=>{const n=val(id).nome,p=acha(n)?.p;cm.innerHTML=(p?`<ol>${p.map(x=>`<li>${x}</li>`).join('')}</ol>`:'')+'<a target="_blank" rel="noopener">Ver vídeos no YouTube</a>';cm.lastChild.href='https://www.youtube.com/results?search_query='+encodeURIComponent('como fazer '+n+' execução correta');cm.hidden=!cm.hidden;cf.setAttribute('aria-expanded',!cm.hidden)};
+ li.querySelector('.ck').onclick=()=>muda(id,{feito:!val(id).feito});
+ li.querySelector('.del').onclick=()=>apaga(id);
+ li.querySelector('select').onchange=e=>muda(id,{un:e.target.value});
+ for(const i of li.querySelectorAll('input')){
+  i.oninput=()=>{const t=i.value.trim().replace(',','.'),n=t===''?null:Number(t),ok=n===null||(isFinite(n)&&n>=0);i.setAttribute('aria-invalid',!ok);if(ok)muda(id,{[i.dataset.k]:n},700)};
+  i.onblur=()=>{grava(id);i.removeAttribute('aria-invalid');desenha()}}
+ return li}
+function desenha(){
+ const base=parse(mes),hoje=iso(new Date()),n=new Date(base.getFullYear(),base.getMonth()+1,0).getDate();
+ $('mes').textContent=cap(base.toLocaleDateString('pt-BR',{month:'long',year:'numeric'}));
+ const foco=document.activeElement?.dataset?.d;
+ let h=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map((d,i)=>`<span${i?'':` `}>${d}</span>`).join(''),tr=0;const cont={superior:0,inferior:0,funcional:0};
+ for(let d=1;d<=n;d++){const k=mes+'-'+p2(d),x=doDia(k),gs=K.filter(g=>x.some(e=>e.grupo===g)),f=x.filter(e=>e.feito).length;
+  if(f)tr++;for(const g of K)if(x.some(e=>e.grupo===g&&e.feito))cont[g]++;
+  const st=!x.length?'sem treino':f===x.length?'feito':f?'feito em parte':'planejado';
+  const cor=gs.length?`--f:conic-gradient(${gs.map((g,i)=>`var(--${g}) ${i*100/gs.length}% ${(i+1)*100/gs.length}%`).join(',')});--h:${{feito:'56%','feito em parte':'74%',planejado:'88%'}[st]}`:'';
+  h+=`<button class="day${k===hoje?' hoje':''}" data-d="${k}" aria-pressed="${k===sel}" aria-label="${d}, ${st}" style="${d===1?`grid-column:${base.getDay()+1}`:''}"><span class="pl" style="${cor}"><b>${d}</b></span></button>`}
+ $('cal').innerHTML=h;if(foco)document.querySelector(`[data-d="${foco}"]`)?.focus();
+ $('res').innerHTML=`<div><b class="n">${tr}</b><span>${tr===1?'dia treinado':'dias treinados'} no mês</span></div>`+K.map(g=>`<div><b class="n">${cont[g]}</b><span><i style="background:var(--${g})"></i>${G[g].s}</span></div>`).join('');
+ $('dia').textContent=cap(parse(sel).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}));
+ const x=doDia(sel),f=x.filter(e=>e.feito).length;
+ $('prog').textContent=x.length?`${f} de ${x.length} ${x.length===1?'feito':'feitos'}`:'';
+ for(const b of $('gr').children)b.setAttribute('aria-pressed',b.dataset.g===gru);
+ const trava=!!col&&!pronto||carregando;$('addb').disabled=trava;for(const b of document.querySelectorAll('#sug button,#pr button'))b.disabled=trava;
+ $('vazio').hidden=!!x.length;$('vazio').textContent=trava?'Carregando seus treinos…':'Nenhum exercício neste dia ainda.';
+ $('acoes').hidden=!x.length;$('acoes').style.display=x.length?'':'none';if(!x.length)$('copia').hidden=true;
+ post();$('todos').textContent=f===x.length?'Desmarcar tudo':'Marcar tudo como feito';
+ const ids=new Set(x.map(e=>e.id));for(const[id,li]of linhas)if(!ids.has(id)){linhas.delete(id);li.remove()}
+ x.forEach((e,i)=>{let li=linhas.get(e.id);if(!li){li=linha(e.id);linhas.set(e.id,li)}
+  if($('lista').children[i]!==li)$('lista').insertBefore(li,$('lista').children[i]||null);
+  li.style.setProperty('--c',`var(--${e.grupo})`);li.style.setProperty('--t',G[e.grupo].t);
+  li.querySelector('h3').textContent=e.nome;li.querySelector('.mut').textContent=G[e.grupo].n+(e.feito?', feito':'');
+  const c=li.querySelector('.ck');c.setAttribute('aria-pressed',!!e.feito);c.setAttribute('aria-label','Feito: '+e.nome);li.querySelector('.del').setAttribute('aria-label','Remover '+e.nome);
+  for(const q of li.querySelectorAll('input'))if(q!==document.activeElement){const v=e[q.dataset.k]==null?'':String(e[q.dataset.k]).replace('.',',');if(q.value!==v)q.value=v}
+  li.querySelector('select').value=e.un==='s'?'s':'min'})}
+function sugere(){const x=EX.filter(e=>e.g===gru);$('sug').innerHTML=[...new Set(x.map(e=>e.f))].map(f=>`<h3>${f}</h3><div>${x.filter(e=>e.f===f).map(e=>`<button type="button">${e.n}</button>`).join('')}</div>`).join('')}
+function vai(d){for(const id of [...pend.keys()])grava(id);sel=d;const m=d.slice(0,7);if(m!==mes){mes=m;col?assina():desenha()}else desenha()}
+function passo(k){const b=parse(mes);b.setMonth(b.getMonth()+k);const m=iso(b).slice(0,7),h=iso(new Date());vai(h.startsWith(m)?h:m+'-01')}
+let carregando=!!window.claude?.use;
+$('gr').innerHTML=K.map(g=>`<button data-g="${g}" style="--c:var(--${g});--t:${G[g].t}">${G[g].n}</button>`).join('');
+$('gr').onclick=e=>{const b=e.target.closest('button');if(b){gru=b.dataset.g;sugere();desenha()}};
+$('sug').onclick=e=>{const b=e.target.closest('button');if(b)poe(b.textContent)};
+$('pr').innerHTML=PR.map(([n,e],i)=>`<button data-i="${i}">${n}<span>${e.length} exercícios</span></button>`).join('');
+$('pr').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const d=sel,[n,l]=PR[b.dataset.i];for(const x of l)await poe(x,d,true);toast(n+' colocado no dia')};
+$('cal').onclick=e=>{const b=e.target.closest('[data-d]');if(b)vai(b.dataset.d)};
+$('ant').onclick=()=>passo(-1);$('prox').onclick=()=>passo(1);$('hj').onclick=()=>vai(iso(new Date()));
+$('fnovo').onsubmit=e=>{e.preventDefault();const v=$('novo').value.trim();if(v){poe(v);$('novo').value=''}};
+$('todos').onclick=()=>{const x=doDia(sel),v=!x.every(e=>e.feito);for(const e of x)if(!!e.feito!==v)muda(e.id,{feito:v})};
+$('cpb').onclick=()=>{const c=$('copia');c.hidden=!c.hidden;$('cpb').setAttribute('aria-expanded',!c.hidden);const d=parse(sel);d.setDate(d.getDate()+7);$('cpd').value=iso(d)};
+$('cpok').onclick=async()=>{const d=$('cpd').value;if(!d||d===sel)return toast('Escolha um dia diferente');$('cpok').disabled=true;
+ try{for(const {id,...e} of doDia(sel)){const o={...e,dia:d,mes:d.slice(0,7),feito:false,ord:ordem=Math.max(ordem+1,Date.now())},nid=crypto.randomUUID();
+  if(o.mes===mes||!col)await cria(nid,o);else await col.doc(nid).set(o)}
+  $('copia').hidden=true;$('cpb').setAttribute('aria-expanded',false);toast('Copiado para '+parse(d).toLocaleDateString('pt-BR',{day:'numeric',month:'long'}))}catch(e){falha(e)}
+ $('cpok').disabled=false};
+$('undo').onclick=()=>{desfaz?.();$('toast').hidden=true};
+addEventListener('pagehide',()=>{for(const id of [...pend.keys()])grava(id)});
+sugere();desenha();doWidget();addEventListener('hashchange',doWidget);
+(async()=>{try{if(window.claude?.use){const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);const id=await user?.id();if(db&&id)col=db.collection('data/users/'+id)}}catch{}
+ carregando=false;if(col)assina();else{aviso('Aqui os treinos não ficam salvos. Abra a página conectado à sua conta para guardar.');desenha()}})();
+}
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+<script>
+{const q=i=>document.getElementById(i),m=t=>q('bkm').textContent=t;
+q('bkf').onclick=()=>copia.faz().then(()=>m('Cópia pronta. Guarde o arquivo em Arquivos ou no iCloud.'),e=>{if(e?.code!=='declined')m('Não consegui salvar a cópia.')});
+q('bkv').onclick=()=>q('bkin').click();
+q('bkin').onchange=async e=>{const a=e.target.files[0];e.target.value='';if(!a)return;try{const n=await copia.volta(a);m(n+(n===1?' exercício restaurado.':' exercícios restaurados.'))}catch{m('Esse arquivo não é uma cópia do Meu treino.')}};
+q('dica').hidden=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches}
+</script>
+</body></html>
