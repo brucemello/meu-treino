@@ -7,3 +7,5 @@ No iPhone: abra o endereço no Safari, toque em Compartilhar e em "Adicionar à 
 Ilustrações dos exercícios: [Everkinetic](https://github.com/everkinetic/data), licença CC BY-SA 4.0. Detalhes em `exercicios/LICENCA.md`.
 
 Depois de mudar qualquer arquivo, rode `python3 ferramentas/gera-sw.py` para o celular receber a versão nova.
+
+O perfil lê relatórios de bioimpedância (foto, print ou PDF) no próprio aparelho, com tesseract.js e pdf.js. Licenças em `leitor/LICENCAS.md`.

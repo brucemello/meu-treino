@@ -1,0 +1,65 @@
+// Lê relatório de bioimpedância (foto, print ou PDF) neste aparelho. Nada é enviado para fora.
+{
+const BASE=new URL('leitor/',document.baseURI).href;
+const sem=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+// chave, rótulos que valem, mínimo, máximo. A ordem importa: o mais específico vem antes.
+const R=[
+['idadem',/idade (metabolica|corporal|do corpo)|metabolic age|body age/,10,100],
+['visc',/gordura visceral|visceral fat|\bvfl\b/,1,60],
+['musc',/massa muscular esqueletica|musculo esqueletico|skeletal muscle( mass)?|\bmme\b|\bsmm\b/,8,80,'kg'],
+['magra',/massa (corporal )?(magra|isenta de gordura)|massa livre (de|da) gordura|peso (corporal )?(magro|sem gordura)|fat[- ]?free (mass|body weight)|lean (body )?mass|\bmlg\b|\bffm\b/,20,140,'kg'],
+['gordp',/(percentual|porcentagem|percentagem|taxa|indice|%) ?(de |da )?gordura( corporal)?|\bpgc\b|\bpbf\b|percent body fat|body fat (percentage|rate|%)/,2,75,'%'],
+['gordkg',/massa (de |da )?gordura( corporal)?|massa gorda|(body )?fat mass|peso (de |da )?gordura/,1,150,'kg'],
+['gordp',/gordura( corporal)?|body fat/,2,75,'%'],
+['mtotal',/massa muscular|peso (dos )?muscul\w+|muscle mass/,15,120,'kg'],
+['agua',/agua( corporal)?( total)?|(total )?body water|\btbw\b|hidratacao/,15,85,'agua'],
+['osso',/massa ossea|peso (dos )?oss\w+|bone (mass|mineral)|conteudo mineral osseo/,0.5,8,'kg'],
+['tmb',/taxa (de )?metabol\w+( basal)?|metabolismo basal|\btmb\b|\bbmr\b|basal metabolic rate/,600,5000],
+['altura',/\baltura\b|estatura|\bheight\b/,1,230],
+['fc',/frequencia cardiaca|batimentos|heart rate/,30,220],
+['cintura',/circunferencia (da )?cintura|\bcintura\b(?!.{0,3}quadril)/,40,200],
+['peso',/\bpeso\b( corporal| atual| total)?(?! (ideal|alvo|padrao|desejado|recomendado|magro|de |da |dos ))|\bbody ?weight\b|\bweight\b(?! control)/,25,300,'kg'],
+];
+const num=(t,milhar)=>{t=t.replace(/\s/g,'');if(milhar&&/^\d[.,]\d{3}$/.test(t))return +t.replace(/[.,]/,'');return +t.replace(',','.')};
+// Números de uma linha, com a unidade e sem as faixas de referência (56,1 ~ 75,9) nem as escalas (70 85 100 115).
+function numeros(l,milhar){
+ l=l.replace(/\d{1,2}[\/.]\d{1,2}[\/.]\d{2,4}|\d{1,2}:\d{2}(:\d{2})?/g,' ').replace(/[\(\[]?\s*\d+(?:[.,]\d+)?\s*(?:~|–|—| a | ate |-)\s*\d+(?:[.,]\d+)?\s*[\)\]]?/g,' ');
+ const x=[...l.matchAll(/(?<![\d.,])(\d{1,4}(?:[.,]\d{1,3})?)(?![\d])\s*(%|kg|kcal|cm2|cm|m\b|l\b|bpm|anos)?/g)].map(m=>({v:num(m[1],milhar),u:m[2]||'',d:/[.,]/.test(m[1]),i:m.index}));
+ for(let i=0;i<x.length;){let j=i;while(j+1<x.length&&!x[j].d&&!x[j+1].d&&!x[j+1].u&&!x[j].u&&x[j+1].v>x[j].v)j++;if(j-i>=3)x.splice(i,j-i+1);else i=j+1}
+ return x}
+function acha(texto){
+ const L=texto.split(/\n/).map(t=>sem(t).replace(/[|_=“”"]/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean),o={};
+ const usado=L.map(()=>[]);
+ for(const[k,re,min,max,un]of R){if(k in o)continue;
+  for(let i=0;i<L.length&&!(k in o);i++){const g=new RegExp(re.source,'g');let m;
+   while((m=g.exec(L[i]))&&!(k in o)){const a=m.index,b=a+m[0].length;if(usado[i].some(([x,y])=>a<y&&b>x))continue;
+    // depois do rótulo, até o próximo rótulo conhecido; se não houver número, as duas linhas seguintes
+    let fim=L[i].length;for(const[,r2]of R){const n=new RegExp(r2.source,'g');n.lastIndex=b;const q=n.exec(L[i]);if(q&&q.index<fim)fim=q.index}
+    const prox=[];for(let j=1;j<3&&L[i+j]!==undefined;j++){if(R.some(([,r2])=>r2.test(L[i+j])))break;prox.push(L[i+j])}
+    const pct=/%/.test(m[0]+L[i].slice(b,b+4));
+    for(const[p,t]of[L[i].slice(b,fim),...prox].entries()){let c=numeros(t,k==='tmb').filter(n=>n.v>=min&&n.v<=max);
+     if(un==='kg')c=c.filter(n=>n.u!=='%'&&n.u!=='cm');if(un==='%')c=c.filter(n=>n.u!=='kg'&&(n.u==='%'||pct||n.d));
+     if(k==='visc')c=c.filter(n=>n.u!=='cm2'&&n.u!=='kg'&&n.u!=='%');if(k==='altura')c=c.filter(n=>n.v<2.6||n.v>=100);
+     const n=(p===0&&c[0])||c.find(n=>n.u&&n.d)||c.find(n=>n.d)||c[0];
+     if(n){let q=k,v=n.v;if(k==='agua'&&n.u!=='%'&&(n.u==='l'||n.u==='kg'||/\((l|kg)\)/.test(L[i])))q='agual';if(k==='altura'&&v<3)v=Math.round(v*100);if(!(q in o))o[q]=v;usado[i].push([a,b]);break}}}}}
+ const bp=/pressao( arterial)?\D{0,20}(\d{2,3})\s*[x\/]\s*(\d{2,3})/.exec(sem(texto));if(bp&&+bp[2]>=70&&+bp[2]<=250&&+bp[3]>=40&&+bp[3]<=150){o.sis=+bp[2];o.dia=+bp[3]}
+ const hoje=new Date(),ds=[];for(const m of texto.matchAll(/(?<!\d)(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4}|\d{2})(?!\d)|(?<!\d)(\d{4})-(\d{2})-(\d{2})(?!\d)/g)){const a=m[4]?+m[4]:m[3].length===2?2000+ +m[3]:+m[3],me=+(m[5]||m[2]),d=+(m[6]||m[1]),x=new Date(a,me-1,d);if(x.getMonth()===me-1&&x.getDate()===d&&x<=hoje&&a>=2010)ds.push(x)}
+ if(ds.length){const x=new Date(Math.max(...ds));o.data=x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')}
+ return o}
+const script=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.append(s)});
+async function ocr(telas,diz){if(!window.Tesseract)await script(BASE+'tesseract.min.js');
+ const w=await Tesseract.createWorker('por',1,{workerPath:BASE+'worker.min.js',corePath:BASE,langPath:BASE.slice(0,-1),workerBlobURL:false,gzip:true,logger:m=>m.status==='recognizing text'&&diz('Lendo o relatório: '+Math.round(m.progress*100)+'%')});
+ try{let t='';for(const modo of['6','4']){await w.setParameters({tessedit_pageseg_mode:modo,preserve_interword_spaces:'1'});for(const c of telas)t+=(await w.recognize(c)).data.text+'\n';if(Object.keys(acha(t)).length>=6)break}return t}finally{await w.terminate()}}
+function tela(img,w,h){const e=Math.min(3,Math.max(1,1800/w),Math.sqrt(9e6/(w*h))),c=document.createElement('canvas');c.width=Math.round(w*e);c.height=Math.round(h*e);const k=c.getContext('2d',{willReadFrequently:true});k.fillStyle='#fff';k.fillRect(0,0,c.width,c.height);k.drawImage(img,0,0,c.width,c.height);
+ const d=k.getImageData(0,0,c.width,c.height),p=d.data;let s=0;for(let i=0;i<p.length;i+=4){const g=p[i]*.3+p[i+1]*.59+p[i+2]*.11;p[i]=p[i+1]=p[i+2]=g;s+=g}
+ if(s/(p.length/4)<110)for(let i=0;i<p.length;i+=4)p[i]=p[i+1]=p[i+2]=255-p[i];k.putImageData(d,0,0);return c}
+async function deImagem(arq,diz){const u=URL.createObjectURL(arq);try{const i=new Image();i.src=u;await i.decode();return await ocr([tela(i,i.naturalWidth,i.naturalHeight)],diz)}finally{URL.revokeObjectURL(u)}}
+async function dePdf(arq,diz){const lib=await import(BASE+'pdf.min.mjs');lib.GlobalWorkerOptions.workerSrc=BASE+'pdf.worker.min.mjs';
+ const doc=await lib.getDocument({data:await arq.arrayBuffer(),isEvalSupported:false}).promise,n=Math.min(doc.numPages,4);let t='';
+ for(let i=1;i<=n;i++){const it=(await(await doc.getPage(i)).getTextContent()).items.filter(x=>x.str?.trim()).map(x=>({s:x.str,x:x.transform[4],y:x.transform[5]})).sort((a,b)=>b.y-a.y||a.x-b.x);
+  let l=[],y=null;const fecha=()=>{if(l.length)t+=l.sort((a,b)=>a.x-b.x).map(x=>x.s).join(' ')+'\n';l=[]};for(const x of it){if(y!==null&&Math.abs(x.y-y)>4)fecha();if(!l.length)y=x.y;l.push(x)}fecha()}
+ if(Object.keys(acha(t)).length>=3)return t;
+ const cs=[];for(let i=1;i<=Math.min(n,2);i++){const pg=await doc.getPage(i),v=pg.getViewport({scale:2.2}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;cs.push(tela(c,c.width,c.height))}
+ return t+await ocr(cs,diz)}
+window.leitor={acha,async le(arq,diz){diz('Abrindo o relatório…');const pdf=arq.type==='application/pdf'||/\.pdf$/i.test(arq.name),t=pdf?await dePdf(arq,diz):await deImagem(arq,diz);return acha(t)}};
+}

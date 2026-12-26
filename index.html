@@ -92,7 +92,7 @@ input,select{height:44px;width:100%;border:1.5px solid var(--line);border-radius
 <div id="cal"></div>
 <p class="mut" style="margin-top:10px">Anel fino: treino planejado. Anel médio: feito em parte. Anilha cheia: tudo feito.</p>
 <div id="res"></div>
-<div id="bk"><h3>Cópia de segurança</h3><p class="mut">Os treinos ficam só neste aparelho. Salve uma cópia de vez em quando.</p>
+<div id="bk"><h3>Cópia de segurança</h3><p class="mut">Os treinos e o perfil ficam só neste aparelho. Salve uma cópia de vez em quando.</p>
 <div class="row"><button id="bkf">Salvar cópia</button><button id="bkv">Restaurar cópia</button></div><label class="sr" for="bkin">Arquivo da cópia</label><input type="file" id="bkin" accept=".json,application/json" tabindex="-1"><p class="mut" id="bkm" role="status"></p></div>
 </section>
 <section aria-label="Treino do dia">
@@ -127,6 +127,8 @@ input,select{height:44px;width:100%;border:1.5px solid var(--line);border-radius
 </dialog>
 <div id="toast" role="status" hidden><span></span><button id="undo">Desfazer</button></div>
 <script src="local.js"></script>
+<script src="leitor.js" defer></script>
+<script src="perfil.js" defer></script>
 <script>
 {
 const $=i=>document.getElementById(i),p2=n=>String(n).padStart(2,'0');
@@ -404,7 +406,7 @@ hot?.ready?hot.ready(start):start(hot?.data??{});
 {const q=i=>document.getElementById(i),m=t=>q('bkm').textContent=t;
 q('bkf').onclick=()=>copia.faz().then(()=>m('Cópia pronta. Guarde o arquivo em Arquivos ou no iCloud.'),e=>{if(e?.code!=='declined')m('Não consegui salvar a cópia.')});
 q('bkv').onclick=()=>q('bkin').click();
-q('bkin').onchange=async e=>{const a=e.target.files[0];e.target.value='';if(!a)return;try{const n=await copia.volta(a);m(n+(n===1?' exercício restaurado.':' exercícios restaurados.'))}catch{m('Esse arquivo não é uma cópia do Meu treino.')}};
+q('bkin').onchange=async e=>{const a=e.target.files[0];e.target.value='';if(!a)return;try{const{n,p}=await copia.volta(a);m(n+(n===1?' exercício restaurado':' exercícios restaurados')+(p?', com o perfil.':'.'))}catch{m('Esse arquivo não é uma cópia do Meu treino.')}};
 q('dica').hidden=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches}
 </script>
 </body></html>
