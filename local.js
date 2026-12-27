@@ -15,7 +15,7 @@ window.claude={use:async n=>n==='db'?{collection:()=>col}:n==='user'?{id:async()
 window.copia={
  async faz(){const d=new Date(),n='meu-treino-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.json';await entrega(n,new Blob([JSON.stringify({app:'meu-treino',itens:Object.fromEntries(mapa),perfil:window.perfil?.dados()})],{type:'application/json'}))},
  async volta(arq){const j=JSON.parse(await arq.text());if(j?.app!=='meu-treino'||typeof j.itens!=='object')throw 0;let n=0;
-  for(const[id,d]of Object.entries(j.itens)){if(!d||!/^\d{4}-\d\d-\d\d$/.test(d.dia)||typeof d.nome!=='string'||!['superior','inferior','funcional'].includes(d.grupo))continue;const x={dia:d.dia,mes:d.dia.slice(0,7),grupo:d.grupo,nome:d.nome.slice(0,60),un:d.un==='s'?'s':'min',feito:!!d.feito,ord:+d.ord||0};for(const k of['series','reps','carga','tempo'])x[k]=typeof d[k]==='number'?d[k]:null;mapa.set(id,x);n++}
+  for(const[id,d]of Object.entries(j.itens)){if(!d||!/^\d{4}-\d\d-\d\d$/.test(d.dia)||typeof d.nome!=='string'||!['superior','inferior','funcional','esporte'].includes(d.grupo))continue;const x={dia:d.dia,mes:d.dia.slice(0,7),grupo:d.grupo,nome:d.nome.slice(0,60),un:d.un==='s'?'s':'min',feito:!!d.feito,ord:+d.ord||0};for(const k of['series','reps','carga','tempo',...(d.grupo==='esporte'?['kcal','kcalt','fcm','fcx','dist']:[])])x[k]=typeof d[k]==='number'?d[k]:null;mapa.set(id,x);n++}
   grava();window.perfil?.restaura(j.perfil);return{n,p:!!j.perfil}}};
 navigator.storage?.persist?.();
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));

@@ -9,3 +9,5 @@ Ilustrações dos exercícios: [Everkinetic](https://github.com/everkinetic/data
 Depois de mudar qualquer arquivo, rode `python3 ferramentas/gera-sw.py` para o celular receber a versão nova.
 
 O perfil lê relatórios de bioimpedância (foto, print ou PDF) no próprio aparelho, com tesseract.js e pdf.js. Licenças em `leitor/LICENCAS.md`.
+
+Esportes: o app lê o print do resumo do exercício (Fitness ou Saúde) no próprio aparelho. Um app web não tem acesso direto ao app Saúde do iPhone.
