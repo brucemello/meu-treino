@@ -70,6 +70,7 @@ input,select{height:44px;width:100%;border:1.5px solid var(--line);border-radius
 #addb{flex:none}.f select{appearance:none;text-align:center;padding:0 4px}
 @media(max-width:480px){.f{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.9fr);gap:6px}}
 .tp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:4px}
+#nova{background:var(--ink);color:var(--bg);border-radius:8px;padding:10px 10px 10px 14px}#nova button{border-color:currentColor}#nova,#dica,#av{grid-column:1/-1}
 #ebt{width:100%;margin-top:10px;border:2px solid var(--esporte)}
 #esp{width:min(560px,100%);max-width:none;max-height:100%;margin:auto;border:0;padding:0;background:var(--bg);color:var(--ink);border-radius:14px}#esp::backdrop{background:rgba(0,0,0,.5)}
 #esp form{display:block;margin:0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px))}#esp label{font-size:14px;color:var(--mut)}#esp label>*{color:var(--ink);margin-top:3px}
@@ -91,6 +92,7 @@ input,select{height:44px;width:100%;border:1.5px solid var(--line);border-radius
 </head><body>
 <main>
 <p id="dica" hidden>Para instalar no iPhone: abra no Safari, toque em Compartilhar e em Adicionar à Tela de Início.</p>
+<div id="nova" class="row sp" role="status" hidden><span>Tem versão nova do app.</span><button id="novab">Atualizar</button></div>
 <p id="av" role="status" hidden></p>
 <section aria-label="Calendário">
 <h1>Meu treino</h1>
@@ -103,6 +105,7 @@ input,select{height:44px;width:100%;border:1.5px solid var(--line);border-radius
 </section>
 <section aria-label="Treino do dia">
 <div class="row sp"><h2 id="dia"></h2><p class="mut" id="prog"></p></div>
+<button id="ebt">Registrar esporte (vôlei, corrida…)</button>
 <ul id="lista"></ul>
 <p id="vazio" class="mut">Nenhum exercício neste dia ainda.</p>
 <div id="acoes" class="row"><button class="ok" id="todos">Marcar tudo como feito</button><button id="cpb" aria-expanded="false">Copiar para outro dia</button></div>
@@ -113,8 +116,6 @@ input,select{height:44px;width:100%;border:1.5px solid var(--line);border-radius
 <label class="foto" for="fotoin" id="fotol">Tirar ou escolher foto</label><input type="file" id="fotoin" accept="image/*"> <button id="soresumo">Só o resumo, sem foto</button>
 <div id="cartao" hidden><img id="fotoimg" alt="Imagem com o resumo do treino"><div class="row"><button class="ok" id="fotos">Compartilhar ou salvar</button><button id="legenda">Copiar legenda</button></div><p class="mut" id="fotoav" role="status"></p></div>
 </div>
-<h3 style="margin-top:26px">Jogou ou fez outro esporte?</h3>
-<button id="ebt">Registrar esporte</button>
 <h3 style="margin-top:26px">Treinos prontos</h3>
 <div id="pr"></div>
 <h3 style="margin-top:20px">Ou monte o seu</h3>

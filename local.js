@@ -18,5 +18,10 @@ window.copia={
   for(const[id,d]of Object.entries(j.itens)){if(!d||!/^\d{4}-\d\d-\d\d$/.test(d.dia)||typeof d.nome!=='string'||!['superior','inferior','funcional','esporte'].includes(d.grupo))continue;const x={dia:d.dia,mes:d.dia.slice(0,7),grupo:d.grupo,nome:d.nome.slice(0,60),un:d.un==='s'?'s':'min',feito:!!d.feito,ord:+d.ord||0};for(const k of['series','reps','carga','tempo',...(d.grupo==='esporte'?['kcal','kcalt','fcm','fcx','dist']:[])])x[k]=typeof d[k]==='number'?d[k]:null;mapa.set(id,x);n++}
   grava();window.perfil?.restaura(j.perfil);return{n,p:!!j.perfil}}};
 navigator.storage?.persist?.();
-if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+// Versão nova: recarrega sozinho se o app acabou de abrir e ninguém tocou em nada; senão, mostra o aviso.
+if('serviceWorker'in navigator){const sw=navigator.serviceWorker,tinha=!!sw.controller,t0=Date.now();let tocou=false,reg=null;
+ addEventListener('pointerdown',()=>tocou=true,{once:true,capture:true});
+ sw.addEventListener('controllerchange',()=>{if(!tinha)return;if(!tocou&&Date.now()-t0<20000)return location.reload();const n=document.getElementById('nova');n.hidden=false;document.getElementById('novab').onclick=()=>location.reload()});
+ addEventListener('load',()=>sw.register('sw.js').then(r=>reg=r,()=>{}));
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg?.update().catch(()=>{})})}
 }
