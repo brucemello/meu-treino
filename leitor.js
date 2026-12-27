@@ -50,7 +50,7 @@ const script=u=>new Promise((ok,no)=>{const s=document.createElement('script');s
 async function ocr(telas,diz,ok=t=>Object.keys(acha(t)).length>=6){if(!window.Tesseract)await script(BASE+'tesseract.min.js');
  const w=await Tesseract.createWorker('por',1,{workerPath:BASE+'worker.min.js',corePath:BASE,langPath:BASE.slice(0,-1),workerBlobURL:false,gzip:true,logger:m=>m.status==='recognizing text'&&diz('Lendo a imagem: '+Math.round(m.progress*100)+'%')});
  try{let t='';for(const modo of['6','4']){await w.setParameters({tessedit_pageseg_mode:modo,preserve_interword_spaces:'1'});for(const c of telas)t+=(await w.recognize(c)).data.text+'\n';if(ok(t))break}return t}finally{await w.terminate()}}
-function tela(img,w,h){const e=Math.min(3,Math.max(1,1800/w),Math.sqrt(9e6/(w*h))),c=document.createElement('canvas');c.width=Math.round(w*e);c.height=Math.round(h*e);const k=c.getContext('2d',{willReadFrequently:true});k.fillStyle='#fff';k.fillRect(0,0,c.width,c.height);k.drawImage(img,0,0,c.width,c.height);
+function tela(img,w,h,larg){const e=larg?Math.min(larg/w,Math.sqrt(9e6/(w*h))):Math.min(3,Math.max(1,1800/w),Math.sqrt(9e6/(w*h))),c=document.createElement('canvas');c.width=Math.round(w*e);c.height=Math.round(h*e);const k=c.getContext('2d',{willReadFrequently:true});k.fillStyle='#fff';k.fillRect(0,0,c.width,c.height);k.drawImage(img,0,0,c.width,c.height);
  const d=k.getImageData(0,0,c.width,c.height),p=d.data;let s=0;for(let i=0;i<p.length;i+=4)s+=p[i]*.3+p[i+1]*.59+p[i+2]*.11;
  // Tela escura: vale o canal mais forte, para texto rosa, verde ou azul ficar tão nítido quanto o branco.
  const esc=s/(p.length/4)<110;for(let i=0;i<p.length;i+=4){const g=esc?255-Math.min(255,Math.max(0,(Math.max(p[i],p[i+1],p[i+2])-60)*1.5)):p[i]*.3+p[i+1]*.59+p[i+2]*.11;p[i]=p[i+1]=p[i+2]=g}
@@ -66,20 +66,36 @@ async function dePdf(arq,diz){const lib=await import(BASE+'pdf.min.mjs');lib.Glo
 // Resumo do exercício (Fitness, Saúde ou relógio): casa cada rótulo com o próximo valor do mesmo tipo.
 const ESP=[['Vôlei de praia',/volei de praia|beach volley/],['Vôlei',/volei|volley/],['Futebol',/futebol|soccer/],['Beach tennis',/beach tennis/],['Tênis',/\btenis\b|tennis/],['Basquete',/basquete|basketball/],['Corrida',/corrida|\brun/],['Caminhada',/caminhada|\bwalk/],['Bicicleta',/bicicleta|ciclismo|cycling/],['Natação',/natacao|swim/],['Luta',/artes marciais|luta|boxe|martial/],['Dança',/\bdanca|dance/]];
 const LE=[['fcm',/(med(ia)?\.? ?(de |da )?(bpm|freq\w*|fc|batimentos))|(bpm|fc|freq\w*\.? ?card\w*\.?) ?med|frequencia cardiaca|avg\.? heart rate|average heart rate/,'bpm'],['fcx',/max(ima)?\.? ?(de |da )?(bpm|freq\w*|fc)|(fc|bpm|freq\w*\.? ?card\w*\.?) ?max|max\.? heart rate/,'bpm'],['kcalt',/total de (calorias|cal\b)|(calorias|cal\.?) tota\w+|total cal/,'kcal'],['kcal',/(calorias|cal\.?|energia) (em )?ativ\w+|active (cal|energy)/,'kcal'],['tempo',/tempo (de |do |total)?( ?exerc\w*| ?treino| ?decorrido)?|duracao|workout time|duration/,'dur'],['dist',/distancia|distance/,'km']];
-const TIPO={bpm:/(?<!\d)(\d{2,3})\s*(?:bpm|bom|bpn|8pm)/g,kcal:/(?<![\d:])(\d{1,2}[.]\d{3}|\d{1,2} \d{1,2}(?=kcal)|\d{1,4})\s*(?:kcal|cal\b)/g,km:/(?<!\d)(\d{1,3}(?:[.,]\d{1,2})?)\s*km\b(?!\/)/g,dur:/(?<!\d)(\d{1,2}):(\d{2}):(\d{2})(?!\d)|(?<!\d)(\d{1,2})\s*h\s*(\d{1,2})?\s*(?:min|m\b)?|(?<!\d)(\d{1,3})\s*min\b|(?<![\d:])(\d{1,2}):(\d{2})(?![\d:])/g};
+const TIPO={bpm:/(?<!\d)(\d{2,3})\s*(?:bpm|bom|bpn|8pm)/g,kcal:/(?<![\d:.,])(\d(?:[ .,]{0,2}\d){0,3})\s*k?[ce]al\b/g,km:/(?<!\d)(\d{1,3}(?:[.,]\d{1,2})?)\s*km\b(?!\/)/g,dur:/(?<!\d)(\d{1,2}):(\d{2}):(\d{2})(?!\d)|(?<!\d)(\d{1,2})\s*h\s*(\d{1,2})?\s*(?:min|m\b)?|(?<!\d)(\d{1,3})\s*min\b|(?<![\d:])(\d{1,2}):(\d{2})(?![\d:])/g};
 const FX={fcm:[40,220],fcx:[60,230],kcal:[5,6000],kcalt:[5,8000],tempo:[1,720],dist:[.05,300]};
 function achaEsporte(texto){
  const t=sem(texto).replace(/[|_“”"]/g,' ').replace(/\d{1,2}:\d{2}\s*(-|–|—|~|a|as)\s*\d{1,2}:\d{2}(?!:)/g,' ').replace(/[ \t]+/g,' ').replace(/^ | $/gm,'').replace(/\n+/g,'\n'),o={},V={};
- for(const k in TIPO)V[k]=[...t.matchAll(TIPO[k])].map(m=>({i:m.index,v:k==='dur'?(m[1]?+m[1]*60+ +m[2]+ +m[3]/60:m[4]?+m[4]*60+(+m[5]||0):m[6]?+m[6]:+m[7]+ +m[8]/60):k==='kcal'?+m[1].replace(/[. ]/g,''):+m[1].replace(',','.')}));
+ for(const k in TIPO)V[k]=[...t.matchAll(TIPO[k])].map(m=>({i:m.index,v:k==='dur'?(m[1]?+m[1]*60+ +m[2]+ +m[3]/60:m[4]?+m[4]*60+(+m[5]||0):m[6]?+m[6]:+m[7]+ +m[8]/60):k==='kcal'?+m[1].replace(/\D/g,''):+m[1].replace(',','.')}));
  const R=[];for(const[k,re,tp]of LE)for(const m of t.matchAll(new RegExp(re.source,'g')))if(!R.some(r=>m.index<r.b&&m.index+m[0].length>r.a))R.push({k,tp,a:m.index,b:m.index+m[0].length});
  for(const r of R.sort((x,y)=>x.a-y.a)){if(r.k in o)continue;let fim=r.b;for(let n=0;n<3&&fim>=0&&fim<t.length;n++)fim=(t.indexOf('\n',fim)+1)||t.length;
   const c=V[r.tp].find(x=>!x.u&&x.i>=r.b&&x.i<fim&&x.v>=FX[r.k][0]&&x.v<=FX[r.k][1]);if(c){c.u=1;o[r.k]=c.v}}
  if(!('tempo'in o)){const c=[...t.matchAll(/(?<!\d)(\d{1,2}):(\d{2}):(\d{2})(?!\d)/g)][0];if(c&&+c[1]<12)o.tempo=+c[1]*60+ +c[2]+ +c[3]/60}
+ // Reservas: horário de início e fim, calorias do título e o topo do gráfico de batimentos.
+ if(!('tempo'in o)){const h=/(\d{1,2}):(\d{2})\s*(?:-|–|—|~|a|as)\s*(\d{1,2}):(\d{2})(?!:)/.exec(sem(texto));if(h&&+h[1]<24&&+h[3]<24){const d=(+h[3]*60+ +h[4]-h[1]*60-h[2]+1440)%1440;if(d>0&&d<=720)o.tempo=d}}
+ if(!('kcal'in o)&&!('kcalt'in o)){const c=V.kcal.find(x=>!x.u&&x.v>=5&&x.v<=6000);if(c)o.kcal=c.v}
+ if(!('fcx'in o)){const g=/(?:^|\n)\W*(?:frequencia cardiaca|heart rate)\W*\n(?:[^\n]{0,25}\n){0,2}?\W*(\d{2,3})\W*(?=\n|$)/.exec(t);if(g&&+g[1]>=60&&+g[1]<=230&&(!o.fcm||+g[1]>o.fcm))o.fcx=+g[1]}
  if('tempo'in o)o.tempo=Math.round(o.tempo);if(o.kcal&&o.kcalt&&o.kcal>o.kcalt)[o.kcal,o.kcalt]=[o.kcalt,o.kcal];
  const e=ESP.find(([,re])=>re.test(t));if(e)o.nome=e[0];
  const en=/(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\w*\.? (\d{1,2})(?!\d|:)/.exec(t),ms=en&&t.includes('workout')?en[2]+' de '+['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez']['janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(en[1])/3]:t;
  const m=/(\d{1,2}) de (jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)\w*\.?(?: de (\d{4}))?/.exec(ms);if(m){const h=new Date(),me='janfevmarabrmaijunjulagosetoutnovdez'.indexOf(m[2])/3;let d=new Date(m[3]?+m[3]:h.getFullYear(),me,+m[1]);if(!m[3]&&d>h)d=new Date(h.getFullYear()-1,me,+m[1]);if(d.getMonth()===me)o.data=d.getFullYear()+'-'+String(me+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
  return o}
-const nEsp=o=>['tempo','kcal','kcalt','fcm','fcx','dist'].filter(k=>k in o).length;
-window.leitor={acha,achaEsporte,async leEsporte(arqs,diz){diz('Abrindo o print…');const o={};for(const a of arqs){const x=achaEsporte(await deImagem(a,diz,t=>nEsp(achaEsporte(t))>=4));for(const k in x)if(!(k in o))o[k]=x[k]}return o},async le(arq,diz){diz('Abrindo o relatório…');const pdf=arq.type==='application/pdf'||/\.pdf$/i.test(arq.name),t=pdf?await dePdf(arq,diz):await deImagem(arq,diz);return acha(t)}};
+// Lê o mesmo print em tamanhos diferentes e fica com o valor que mais se repete em cada campo.
+async function votos(arq,diz){if(!window.Tesseract)await script(BASE+'tesseract.min.js');
+ const u=URL.createObjectURL(arq);let w;try{const i=new Image();i.src=u;await i.decode();
+  w=await Tesseract.createWorker('por',1,{workerPath:BASE+'worker.min.js',corePath:BASE,langPath:BASE.slice(0,-1),workerBlobURL:false,gzip:true});
+  const P=[[1200,'6'],[1700,'6'],[900,'6'],[1450,'4'],[1100,'11'],[1900,'4']],C={},junta=()=>{const o={};for(const k in C){const l=[...C[k]].sort((a,b)=>b[1]-a[1]);o[k]=l[0][0]}return o};
+  let rot=new Set();
+  for(const[n,[larg,modo]]of P.entries()){diz(`Lendo o print: ${n+1}ª leitura`);await w.setParameters({tessedit_pageseg_mode:modo,preserve_interword_spaces:'1'});
+   const t=(await w.recognize(tela(i,i.naturalWidth,i.naturalHeight,larg))).data.text,o=achaEsporte(t),s=sem(t);for(const[k,re]of LE)if(re.test(s))rot.add(k);
+   // calorias ativas são sempre uma boa parte das totais; fora disso, uma das duas foi mal lida
+   if(o.kcal&&o.kcalt&&o.kcal<o.kcalt*.35){delete o.kcal;delete o.kcalt}
+   for(const k in o){const m=C[k]??=new Map();m.set(o[k],(m.get(o[k])||0)+1)}
+   const firme=k=>C[k]&&Math.max(...C[k].values())>=2;if(n>0&&['tempo','kcal','kcalt','fcm'].every(firme)&&[...rot].every(firme))break}
+  const o=junta();if(o.kcal&&o.kcalt&&o.kcal>o.kcalt)delete o.kcalt;if(o.fcm&&o.fcx&&o.fcx<o.fcm)delete o.fcx;return o}finally{URL.revokeObjectURL(u);await w?.terminate()}}
+window.leitor={acha,achaEsporte,async leEsporte(arqs,diz){diz('Abrindo o print…');const o={};for(const a of arqs){const x=await votos(a,diz);for(const k in x)if(!(k in o))o[k]=x[k]}return o},async le(arq,diz){diz('Abrindo o relatório…');const pdf=arq.type==='application/pdf'||/\.pdf$/i.test(arq.name),t=pdf?await dePdf(arq,diz):await deImagem(arq,diz);return acha(t)}};
 }
