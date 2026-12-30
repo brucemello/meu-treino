@@ -46,6 +46,7 @@ function acha(texto){
  const hoje=new Date(),ds=[];for(const m of texto.matchAll(/(?<!\d)(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4}|\d{2})(?!\d)|(?<!\d)(\d{4})-(\d{2})-(\d{2})(?!\d)/g)){const a=m[4]?+m[4]:m[3].length===2?2000+ +m[3]:+m[3],me=+(m[5]||m[2]),d=+(m[6]||m[1]),x=new Date(a,me-1,d);if(x.getMonth()===me-1&&x.getDate()===d&&x<=hoje&&a>=2010)ds.push(x)}
  if(ds.length){const x=new Date(Math.max(...ds));o.data=x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')}
  return o}
+function confere(o){const mg=o.magra??(o.peso&&(o.gordkg??(o.gordp!=null?o.peso*o.gordp/100:null))!=null?o.peso-(o.gordkg??o.peso*o.gordp/100):null);if(mg){if(o.mtotal!=null&&o.musc==null&&o.mtotal<mg*.68){o.musc=o.mtotal;delete o.mtotal}if(o.agual>mg)delete o.agual;if(o.agua!=null&&o.agua/100*o.peso>mg)delete o.agua}return o}
 const script=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.append(s)});
 async function ocr(telas,diz,ok=t=>Object.keys(acha(t)).length>=6){if(!window.Tesseract)await script(BASE+'tesseract.min.js');
  const w=await Tesseract.createWorker('por',1,{workerPath:BASE+'worker.min.js',corePath:BASE,langPath:BASE.slice(0,-1),workerBlobURL:false,gzip:true,logger:m=>m.status==='recognizing text'&&diz('Lendo a imagem: '+Math.round(m.progress*100)+'%')});
@@ -97,5 +98,5 @@ async function votos(arq,diz){if(!window.Tesseract)await script(BASE+'tesseract.
    for(const k in o){const m=C[k]??=new Map();m.set(o[k],(m.get(o[k])||0)+1)}
    const firme=k=>C[k]&&Math.max(...C[k].values())>=2;if(n>0&&['tempo','kcal','kcalt','fcm'].every(firme)&&[...rot].every(firme))break}
   const o=junta();if(o.kcal&&o.kcalt&&o.kcal>o.kcalt)delete o.kcalt;if(o.fcm&&o.fcx&&o.fcx<o.fcm)delete o.fcx;return o}finally{URL.revokeObjectURL(u);await w?.terminate()}}
-window.leitor={acha,achaEsporte,async leEsporte(arqs,diz){diz('Abrindo o print…');const o={};for(const a of arqs){const x=await votos(a,diz);for(const k in x)if(!(k in o))o[k]=x[k]}return o},async le(arq,diz){diz('Abrindo o relatório…');const pdf=arq.type==='application/pdf'||/\.pdf$/i.test(arq.name),t=pdf?await dePdf(arq,diz):await deImagem(arq,diz);return acha(t)}};
+window.leitor={acha,achaEsporte,async leEsporte(arqs,diz){diz('Abrindo o print…');const o={};for(const a of arqs){const x=await votos(a,diz);for(const k in x)if(!(k in o))o[k]=x[k]}return o},async le(arq,diz){diz('Abrindo o relatório…');const pdf=arq.type==='application/pdf'||/\.pdf$/i.test(arq.name),t=pdf?await dePdf(arq,diz):await deImagem(arq,diz);const o=confere(acha(t));if(!o.data){const d=acha(arq.name.replace(/_/g,'-')).data;if(d)o.data=d}return o}};
 }

@@ -12,17 +12,17 @@ const css=document.createElement('style');css.textContent=`.az{--az-m:light-dark
 const NOME={C:'Músculo abaixo do peso e da gordura',I:'Peso, músculo e gordura em equilíbrio',D:'Músculo acima do peso e da gordura'};
 function forma(p,m){const h=p.altura/100,H=p.sexo==='Masculino';if(!(h>0)||!p.sexo||!m?.peso)return null;
  const gord=m.gordkg??(m.gordp!=null?m.peso*m.gordp/100:m.magra!=null?m.peso-m.magra:null);if(gord==null||gord<=0)return null;
- const k=H?.557:.545,est=m.musc==null,musc=est?(m.magra??m.peso-gord)*k:m.musc,ideal=(H?22:21)*h*h,ig=ideal*(H?.15:.23),im=(ideal-ig)*k;
+ const k=H?.557:.545,lv=m.magra??m.peso-gord,sm=m.musc??(m.mtotal<lv*.68?m.mtotal:null),est=sm==null,musc=est?lv*k:sm,ideal=(H?22:21)*h*h,ig=ideal*(H?.15:.23),im=(ideal-ig)*k;
  const pc={p:m.peso/ideal*100,m:musc/im*100,g:gord/ig*100},pos={p:(pc.p-100)/15,m:(pc.m-100)/10,g:(pc.g-100)/(pc.g<100?20:60)},d=pos.m-(pos.p+pos.g)/2;
  return{letra:d>.5?'D':d<-.5?'C':'I',d,pc,pos,v:{p:m.peso,m:musc,g:gord},est}}
 const serie=(p,ms)=>Object.keys(ms).sort().map(d=>({d,f:forma(p,ms[d])})).filter(x=>x.f);
-const X=v=>14+(Math.max(-3.4,Math.min(4.6,v))+3.5)*38,Y=[52,112,172];
+const X=v=>14+(Math.max(-3.4,Math.min(4.6,v))+3.5)*28.5,Y=[52,112,172];
 const curva=(f,e=1,dy=0,y=Y)=>{const a=X(f.pos.p)*e,b=X(f.pos.m)*e,c=X(f.pos.g)*e,q=2*b-(a+c)/2;return`M${a.toFixed(1)} ${y[0]+dy}Q${q.toFixed(1)} ${y[1]+dy} ${c.toFixed(1)} ${y[2]+dy}`};
 function barras(f,ini){const l=[['p','Peso','var(--mut)'],['m','Músculo'+(f.est?' (estimado)':''),'var(--az-m)'],['g','Gordura','var(--az-g)']];
  return`<svg viewBox="0 0 340 206" role="img" aria-label="Formato ${f.letra}. ${l.map(([k,n])=>n+' '+nf(f.v[k])+' kg, '+nf(f.pc[k],0)+'% da referência').join('; ')}"><rect x="${X(-1)}" y="16" width="${X(1)-X(-1)}" height="172" fill="var(--soft)"/><text class="fr" x="${X(0)}" y="12" text-anchor="middle">faixa de referência</text>
-${l.map(([k,n,c],i)=>`<text x="14" y="${Y[i]-14}" class="ft">${n}</text><text x="332" y="${Y[i]-14}" text-anchor="end">${nf(f.v[k])} kg, ${nf(f.pc[k],0)}%</text><rect x="14" y="${Y[i]-8}" width="${(X(f.pos[k])-14).toFixed(1)}" height="16" rx="3" fill="${c}"/>`).join('')}
+${l.map(([k,n,c],i)=>`<text x="14" y="${Y[i]-14}" class="ft">${n}</text><text x="336" y="${Y[i]-3}" class="ft" text-anchor="end">${nf(f.v[k])} kg</text><text class="fr" x="336" y="${Y[i]+13}" text-anchor="end">${nf(f.pc[k],0)}%</text><rect x="14" y="${Y[i]-8}" width="${(X(f.pos[k])-14).toFixed(1)}" height="16" rx="3" fill="${c}"/>`).join('')}
 ${ini?`<path d="${curva(ini)}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="4 5" opacity=".6"/>`:''}<path d="${curva(f)}" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>${['p','m','g'].map((k,i)=>`<circle cx="${X(f.pos[k]).toFixed(1)}" cy="${Y[i]}" r="5.5" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/>`).join('')}</svg>`}
-const mini=f=>`<svg viewBox="0 0 80 54" aria-hidden="true">${['p','m','g'].map((k,i)=>`<rect x="3" y="${6+i*18}" width="${(X(f.pos[k])*.23-3).toFixed(1)}" height="7" rx="2" fill="${['var(--mut)','var(--az-m)','var(--az-g)'][i]}" opacity=".55"/>`).join('')}<path d="${curva(f,.23,0,[9.5,27.5,45.5])}" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+const mini=f=>`<svg viewBox="0 0 80 54" aria-hidden="true">${['p','m','g'].map((k,i)=>`<rect x="3" y="${6+i*18}" width="${(X(f.pos[k])*.3-3).toFixed(1)}" height="7" rx="2" fill="${['var(--mut)','var(--az-m)','var(--az-g)'][i]}" opacity=".55"/>`).join('')}<path d="${curva(f,.3,0,[9.5,27.5,45.5])}" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/></svg>`;
 const EXE={C:{pos:{p:1.4,m:-1.2,g:1.8}},I:{pos:{p:0,m:.1,g:0}},D:{pos:{p:.3,m:2.6,g:-.6}}};
 const legenda=()=>`<div class="tres">${['C','I','D'].map(l=>`<div>${mini(EXE[l])}<b class="n">${l}</b>${NOME[l]}</div>`).join('')}</div>`;
 function frases(s,ms){const a=s[0],b=s.at(-1),r=[];if(s.length<2)return['Com a próxima medição, aqui aparece o que mudou.'];const n=entre(a.d,b.d),di=k=>b.f.v[k]-a.f.v[k],mv=(v,g,p)=>(v>0?g:p)+' '+nf(Math.abs(v))+' kg';

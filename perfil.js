@@ -51,10 +51,10 @@ document.body.insertAdjacentHTML('beforeend',`<dialog id="perfil" aria-labelledb
 <section><h3>Saúde</h3><div class="pg">${[['lesoes','Lesões ou dores','Ex.: dor no ombro direito'],['cond','Condições de saúde','Ex.: pressão alta, diabetes, asma'],['remedios','Remédios em uso',''],['alergias','Alergias','']].map(([k,n,e])=>`<label class="t" for="p-${k}">${n}<textarea id="p-${k}" data-p="${k}" maxlength="1000" placeholder="${e}"></textarea></label>`).join('')}
 <label class="t" for="p-contato">Contato de emergência<input id="p-contato" data-p="contato" maxlength="120" placeholder="Nome e telefone" autocomplete="off"></label></div>
 <p class="mut" style="margin-top:12px">Este perfil é um registro seu e não substitui avaliação médica. Para interpretar os resultados, fale com um médico, nutricionista ou educador físico.</p></section>
-<section><h3>Mostrar ao personal</h3><p>Envie suas medições e treinos dos últimos 6 meses, em arquivo ou em um código para colar no WhatsApp. O personal abre no painel dele e vê sua evolução.</p>
+<section><h3>Mostrar ao personal</h3><p>Gera um PDF com sua evolução dos últimos 6 meses para mandar no WhatsApp. O personal lê direto ou importa no painel dele.</p>
 <label for="pcs" style="display:flex;gap:10px;align-items:center;margin-top:12px;color:var(--ink);font-size:16px;min-height:44px"><input type="checkbox" id="pcs" style="width:22px;height:22px;min-height:0;flex:none;margin:0">Incluir pressão, lesões, condições de saúde, remédios e alergias</label>
 <div class="row"><button class="pri" id="pen">Enviar para o personal</button><button id="pco">Copiar código</button></div><p id="pes" role="status" style="margin-top:10px"></p>
-<p class="mut" style="margin-top:10px">O arquivo leva nome, idade, sexo, altura, objetivo, medições e treinos. Só recebe quem você escolher. É personal? <a href="personal.html" style="color:inherit;font-weight:600">Abra o painel do personal</a>.</p></section>
+<p class="mut" style="margin-top:10px">O PDF leva nome, idade, sexo, altura, objetivo, medições e treinos. Só recebe quem você escolher. É personal? <a href="personal.html" style="color:inherit;font-weight:600">Abra o painel do personal</a>.</p></section>
 </div></dialog>`);
 const av=t=>{$('pav').textContent=t||''};
 function campos(){for(const e of document.querySelectorAll('[data-p]')){const v=D.p[e.dataset.p];e.value=v==null?'':e.dataset.p==='altura'?nf(v):v}}
@@ -98,8 +98,8 @@ for(const e of document.querySelectorAll('[data-p]'))e.onchange=()=>{const k=e.d
 $('gsel').onchange=e=>{gk=e.target.value;graf()};$('pfb').onclick=()=>{campos();$('perfil').showModal();$('perfil').scrollTop=0;tudo()};$('pff').onclick=()=>{document.activeElement?.blur();$('perfil').close()};
 $('p-nasc').max=hoje();
 const pacote=()=>{if(!D.p.nome){$('pes').textContent='Preencha seu nome em "Seus dados" para o personal saber de quem é.';return null}return analise.pacote(D,itens(),$('pcs').checked)};
-$('pen').onclick=async()=>{const j=pacote();if(!j)return;const f='evolucao-'+(D.p.nome.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')||'aluno')+'-'+hoje()+'.txt';
- try{await(await claude.use('downloads')).save({filename:f,data:new Blob([JSON.stringify(j)],{type:'text/plain'})});$('pes').textContent='Arquivo pronto. Envie para o personal pelo WhatsApp ou e-mail.'}catch(e){$('pes').textContent=e?.code==='declined'?'Envio cancelado.':'Não consegui criar o arquivo. Tente de novo.'}};
+$('pen').onclick=async()=>{const j=pacote();if(!j)return;const f='evolucao-'+(D.p.nome.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')||'aluno')+'-'+hoje()+'.pdf';$('pes').textContent='Montando o PDF…';
+ try{await(await claude.use('downloads')).save({filename:f,data:await relatorio.pdf(j)});$('pes').textContent='PDF pronto. O personal pode ler direto ou importar no painel dele.'}catch(e){$('pes').textContent=e?.code==='declined'?'Envio cancelado.':'Não consegui criar o arquivo. Tente de novo.'}};
 // O texto é entregue como promessa: o Safari só deixa copiar durante o toque.
 $('pco').onclick=async()=>{const j=pacote();if(!j)return;const t=analise.codifica(j);try{if(window.ClipboardItem)await navigator.clipboard.write([new ClipboardItem({'text/plain':t.then(x=>new Blob([x],{type:'text/plain'}))})]);else await navigator.clipboard.writeText(await t);$('pes').textContent='Código copiado. Cole na conversa com o personal; ele cola no painel dele.'}catch{$('pes').textContent='O celular não deixou copiar. Use "Enviar para o personal".'}};
 window.perfil={dados:()=>D,restaura(j){if(!j)return;const n=limpa(j);D={p:{...D.p,...n.p},m:{...D.m,...n.m}};grava();campos();tudo()}};

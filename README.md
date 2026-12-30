@@ -17,3 +17,5 @@ Esportes: o app lê o print do resumo do exercício (Fitness ou Saúde) no próp
 Análise de composição corporal (formatos C, I e D): `analise.js`. As referências por altura e sexo são uma estimativa do app, não o cálculo oficial de um aparelho.
 
 Painel do personal: `personal.html` lê os arquivos que o aluno gera em Perfil, "Enviar para o personal". Demonstração com alunos fictícios em `personal.html#demo`. Nada vai para servidor.
+
+`relatorio.js` monta o PDF de "Enviar para o personal". Os dados vão dentro do próprio PDF, e o painel os lê ao importar. O painel também lê PDF, foto ou print de bioimpedância.
