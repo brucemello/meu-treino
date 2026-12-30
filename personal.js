@@ -44,7 +44,7 @@ $('al').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;ab=b.datas
 $('vt').onclick=()=>location.href='./';
 const pede=()=>$('arq').click();$('im1').onclick=$('im2').onclick=pede;
 new MutationObserver(()=>{if($('msg').textContent)$('msg').scrollIntoView({block:'nearest'})}).observe($('msg'),{childList:true});
-const real1=()=>{if(demo){demo=null;ab=null;if(location.hash)history.replaceState(null,'',location.pathname)}};
+const real1=()=>{if(demo){demo=null;ab=null;if(location.hash)history.replaceState(null,'',location.pathname);window.agenda?.muda()}};
 // lê: [nome de origem, conteúdo já em objeto ou null]
 function recebe(L){real1();const ok=[],ruim=[];for(const[o,j]of L){const a=j&&limpa(j);if(!a){ruim.push(o);continue}if(real[a.id]&&real[a.id].em>a.em){ruim.push(o+' (mais antigo que o já importado)');continue}const v=real[a.id];if(v){a.extra=v.extra||{};for(const d in a.extra)a.m[d]={...a.extra[d],...a.m[d]}}real[a.id]=a;ok.push(a)}
  const g=!ok.length||grava();if(ok.length)ab=ok[0].id;tela();$('msg').textContent=[ok.length?ok.map(a=>a.p.nome).join(', ')+(ok.length>1?' importados.':' importado.'):'',ruim.length?'Não foi importado: '+ruim.join(', ')+'. Use o que o app gera em Perfil, "Mostrar ao personal".':'',g?'':'Não coube na memória do aparelho; os dados somem ao fechar.'].filter(Boolean).join(' ');return ok.length}
@@ -84,8 +84,9 @@ function exemplo(){const D=n=>{const d=dt(hoje());d.setDate(d.getDate()-n);retur
  faz('demo2',{nome:'Carlos (exemplo)',idade:47,sexo:'Masculino',altura:176,objetivo:'Perder gordura',nivel:'Iniciante',lesoes:'Dor no joelho direito ao agachar fundo',cond:'Pressão alta controlada'},[[80,96.5,34.1,34.8],[50,93.8,34.3,31.9],[18,90.9,34.9,27.9]],[1,3,5],1,34,.2),
  faz('demo3',{nome:'Rafael (exemplo)',idade:28,sexo:'Masculino',altura:181,objetivo:'Ganhar força',nivel:'Avançado'},[[250,79,36.8,13.2],[130,80.1,38.1,12.2],[12,81.2,39.2,11.4]],[1,2,3,5,6],1,56,.18),
  faz('demo4',{nome:'Juliana (exemplo)',idade:41,sexo:'Feminino',altura:160,objetivo:'Cuidar da saúde',nivel:'Iniciante'},[[76,66.1,21.6,25.8],[40,64.9,21.5,24.8],[9,63.1,20.8,24.3]],[2,4],13,16,.06)].map(a=>[a.id,a]))}
-const entra=()=>{demo=exemplo();ab=null;$('msg').textContent='';if(location.hash!=='#demo')history.replaceState(null,'','#demo');tela();scrollTo(0,0)};
-$('dem').onclick=entra;$('sai').onclick=()=>{demo=null;ab=null;history.replaceState(null,'',location.pathname);tela();scrollTo(0,0)};addEventListener('hashchange',()=>{if(location.hash==='#demo'&&!demo)entra()});
+const entra=()=>{demo=exemplo();ab=null;$('msg').textContent='';if(location.hash!=='#demo')history.replaceState(null,'','#demo');tela();window.agenda?.muda();scrollTo(0,0)};
+$('dem').onclick=entra;$('sai').onclick=()=>{demo=null;ab=null;history.replaceState(null,'',location.pathname);tela();window.agenda?.muda();scrollTo(0,0)};addEventListener('hashchange',()=>{if(location.hash==='#demo'&&!demo)entra()});
 {const e=exemplo().demo1,s=analise.serie(e.p,e.m);$('exa').innerHTML=`<div class="az"><div class="fita" style="margin:0">${s.map(x=>`<div>${analise.mini(x.f)}<b class="n">${x.f.letra}</b></div>`).join('')}</div><p class="mut">Exemplo fictício: a curva sai do C e chega ao D com ganho de músculo e perda de gordura.</p></div>`}
+window.painel={emDemo:()=>!!demo,demo:()=>entra(),lista:()=>lista().map(a=>({id:a.id,nome:a.p.nome})),tem:i=>!!(demo||real)[i],abre(i){ab=i;tela();scrollTo(0,0)},tudo:()=>real,poe(o){for(const a of Object.values(o)){const l=limpa({app:'meu-treino-aluno',...a});if(l)real[l.id]=l}grava();tela()}};
 if(location.hash==='#demo')entra();else tela();
 }

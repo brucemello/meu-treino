@@ -32,6 +32,7 @@ button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border:1.5px so
 </style></head><body><main>
 <div class="row sp"><h1>Personal</h1><button id="vt">Voltar ao treino</button></div>
 <div id="aviso" hidden><div class="row sp"><span><b>Demonstração.</b> Estes alunos e números são fictícios.</span><button id="sai">Sair da demonstração</button></div></div>
+<div id="t-evo">
 <label for="arq" hidden>Arquivos dos alunos</label><input type="file" id="arq" multiple tabindex="-1" aria-label="Arquivos dos alunos">
 <form id="cx" hidden><label for="cod">Cole aqui o código que o aluno mandou</label><textarea id="cod" rows="4" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><div class="row"><button class="pri">Abrir aluno</button><button type="button" id="cxf">Cancelar</button></div></form>
 <form id="bio" hidden novalidate></form>
@@ -42,5 +43,6 @@ button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border:1.5px so
 <ol><li>O aluno abre o Perfil no app e vai até "Mostrar ao personal".</li><li>Ele manda o PDF da evolução pelo WhatsApp.</li><li>Salve o PDF no celular e, aqui, toque em "Importar arquivo". Dados novos atualizam o mesmo aluno.</li><li>Só tem o PDF ou a foto da bioimpedância? Toque em "Importar arquivo" e confira os números.</li></ol>
 <p class="mut" style="margin-top:18px">Os dados ficam só neste aparelho, sem conta e sem servidor. São dados de saúde: use apenas com a autorização do aluno.</p></div>
 <div id="pan" hidden><div id="li"><div id="num"></div><ul id="al"></ul><div class="row" style="margin-top:16px"><button id="im2">Importar arquivo</button><button class="meu">Usar meus dados</button><button class="cola">Colar código</button></div><p class="mut" style="margin-top:12px">Os dados ficam só neste aparelho. Guarde os arquivos recebidos como cópia.</p></div><div id="fi"></div></div>
-</main><script src="analise.js"></script><script src="leitor.js"></script><script src="personal.js"></script>
+</div>
+</main><script src="analise.js"></script><script src="leitor.js"></script><script src="personal.js"></script><script src="qr.js"></script><script src="agenda.js"></script>
 <script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body></html>

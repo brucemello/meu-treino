@@ -1,7 +1,7 @@
 """Refaz o sw.js com a lista de arquivos e uma versão nova. Rode depois de cada mudança: python3 ferramentas/gera-sw.py"""
 import hashlib,json,pathlib
 r=pathlib.Path(__file__).resolve().parent.parent
-arqs=['index.html','personal.html','local.js','movimento.js','boneco.js','analise.js','relatorio.js','perfil.js','personal.js','leitor.js','manifest.webmanifest','personal.webmanifest']+sorted(str(p.relative_to(r)) for g in('icone-*.png','fontes/*.woff2','exercicios/*.webp') for p in r.glob(g))
+arqs=['index.html','personal.html','local.js','movimento.js','boneco.js','analise.js','relatorio.js','perfil.js','personal.js','agenda.js','qr.js','convite.html','leitor.js','manifest.webmanifest','personal.webmanifest']+sorted(str(p.relative_to(r)) for g in('icone-*.png','fontes/*.woff2','exercicios/*.webp') for p in r.glob(g))
 v=hashlib.sha256(b''.join((r/a).read_bytes() for a in arqs)).hexdigest()[:10]
 (r/'sw.js').write_text(f"""// Deixa o app funcionando sem internet. Arquivo gerado por ferramentas/gera-sw.py.
 const V='treino-{v}',A={json.dumps(['./']+arqs)};

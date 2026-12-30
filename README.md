@@ -19,3 +19,5 @@ Análise de composição corporal (formatos C, I e D): `analise.js`. As referên
 Painel do personal: `personal.html` lê os arquivos que o aluno gera em Perfil, "Enviar para o personal". Demonstração com alunos fictícios em `personal.html#demo`. Nada vai para servidor.
 
 `relatorio.js` monta o PDF de "Enviar para o personal". Os dados vão dentro do próprio PDF, e o painel os lê ao importar. O painel também lê PDF, foto ou print de bioimpedância.
+
+Agenda do personal (`agenda.js`): alunos, horários, reposições, mensalidades e cobrança com Pix copia e cola. Fica só no aparelho; há cópia de segurança em Alunos. `convite.html` é a página que o aluno abre para aceitar uma reposição: os dados do convite vão no próprio link, depois do `#`. O QR code usa `qr.js` (qrcode-generator, licença MIT).
