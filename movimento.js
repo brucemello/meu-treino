@@ -1,26 +1,22 @@
-// Desenhos em movimento: cada arquivo de movimento/ tem 9 quadros (3 x 3), do início ao fim do exercício.
+// Exercícios em movimento: boneco 3D desenhado na hora por boneco.js, que só é carregado quando precisa. Sem 3D, mostra a imagem parada.
 {
-const css=document.createElement('style');css.textContent=`.mv{max-width:440px;margin:16px 0}.mv .tela{background:#fff;border-radius:8px;overflow:hidden;display:grid;place-items:center;height:260px;position:relative}
-.mv .q{height:240px;max-width:100%;background-size:300% 300%;background-repeat:no-repeat}.mv .fase{position:absolute;left:10px;top:8px;color:#17181a;font-weight:600;font-size:14px}.mv .row{margin-top:8px}.como .mv{margin:0 0 10px}`;document.head.append(css);
-const SEGURA=new Set(['prancha','prancha-lateral','cadeira-na-parede','canoa-isometrica','isometria-de-afundo','ponte-isometrica','flexao-isometrica']),SOLTO=new Set(['pular-corda','corda-naval','escalador','burpee']);
-const calmo=matchMedia('(prefers-reduced-motion: reduce)');
-// Sequência de [quadro, duração em ms]
-function roteiro(s){const ida=[0,1,2,3,4,5,6,7,8],volta=[7,6,5,4,3,2,1],q=(a,ms)=>a.map(i=>[i,ms]);
- if(SEGURA.has(s))return[[0,600],...q(ida.slice(1,8),90),[8,4000]];
- if(s==='burpee')return[[0,350],...q([1,2,3],80),[4,300],...q([5,6,7],80),[8,350],...q([7,6,5],80),[4,250],...q([3,2,1],80)];
- if(SOLTO.has(s))return q([...ida,...volta],55);
- return[[0,550],...q(ida.slice(1,8),85),[8,550],...q(volta,125)]}
-function liga(el){el.dataset.ok='1';const s=el.dataset.mv;
- el.innerHTML='<div class="tela"><div class="q" role="img"></div><span class="fase"></span></div><div class="row"><button type="button" data-a="p"></button><button type="button" data-a="l" aria-pressed="false">Devagar</button></div>';
- const q=el.querySelector('.q'),fase=el.querySelector('.fase'),bp=el.querySelector('[data-a=p]'),bl=el.querySelector('[data-a=l]'),R=roteiro(s);q.setAttribute('aria-label','Desenho em movimento: '+el.dataset.n);
- let i=0,anda=!calmo.matches,lento=false,visto=true,t=null;
- const mostra=()=>{const f=R[i][0];q.style.backgroundPosition=f%3*50+'% '+(f/3|0)*50+'%';fase.textContent=SEGURA.has(s)?(f===8?'Segure a posição':'Entre na posição'):''};
- const passo=()=>{clearTimeout(t);if(!el.isConnected){io.disconnect();return}if(!anda||!visto)return;t=setTimeout(()=>{i=(i+1)%R.length;mostra();passo()},R[i][1]*(lento?2.6:1))};
- const botao=()=>bp.textContent=anda?'Pausar':'Ver movimento';
- bp.onclick=()=>{anda=!anda;botao();passo()};bl.onclick=()=>{lento=!lento;bl.setAttribute('aria-pressed',lento);if(!anda){anda=true;botao()}passo()};
- const io=new IntersectionObserver(e=>{visto=e.at(-1).isIntersecting;passo()});
- const im=new Image();im.onload=()=>{q.style.aspectRatio=im.naturalWidth+'/'+im.naturalHeight;q.style.backgroundImage=`url(${im.src})`;mostra();io.observe(el)};
- im.onerror=()=>{el.outerHTML=`<img class="fg" src="exercicios/${s}.webp" alt="">`};im.src='movimento/'+s+'.webp';botao()}
-new MutationObserver(()=>{for(const e of document.querySelectorAll('.mv:not([data-ok])'))liga(e)}).observe(document.documentElement,{childList:true,subtree:true});
+const css=document.createElement('style');css.textContent=`.mv{max-width:520px;margin:16px 0}.mv .tela{background:#eef0f3;border-radius:8px;overflow:hidden;height:min(340px,86vw);position:relative}.mv .tela img{width:100%;height:100%;object-fit:contain;display:block}
+.mv .fase{position:absolute;left:12px;top:10px;color:#17181a;font-weight:600;font-size:15px;pointer-events:none}.mv .dedo{position:absolute;right:12px;bottom:9px;color:#4c5057;font-size:14px;pointer-events:none}.mv .row{margin-top:8px}.como .mv{margin:0 0 10px}
+.mv .leg{font-size:15px;margin-top:10px;line-height:1.5}.mv .leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px}`;document.head.append(css);
+const NM={biceps:'bíceps',triceps:'tríceps',antebraco:'antebraço',peito:'peito',costas:'costas',trapezio:'trapézio',ombro:'ombros',gluteo:'glúteo',quadriceps:'frente da coxa',posterior:'parte de trás da coxa',panturrilha:'panturrilha',abdomen:'abdômen',obliquo:'lateral do abdômen',lombar:'lombar',adutor:'parte interna da coxa',abdutor:'lateral do quadril'};
+const lista=l=>l.map(x=>NM[x]||x).join(', ').replace(/, ([^,]*)$/,' e $1');
+const calmo=matchMedia('(prefers-reduced-motion: reduce)');let pronto=null;
+const carrega=()=>pronto??=new Promise((ok,no)=>{const s=document.createElement('script');s.src='boneco.js';s.onload=()=>window.boneco?ok(window.boneco):no();s.onerror=()=>{pronto=null;s.remove();no()};document.head.append(s)});
+async function liga(el){el.dataset.ok='1';const s=el.dataset.mv,parada=()=>{el.innerHTML=`<div class="tela"><img src="exercicios/${s}.webp" alt="${el.dataset.n}"></div>`};parada();let r=null;
+ try{const B=await carrega();if(!el.isConnected||!B.tem(s))return;const ex=B.EX[s];
+ el.innerHTML=`<div class="tela" role="img" aria-label="Boneco fazendo ${el.dataset.n}"><span class="fase"></span><span class="dedo">Arraste para girar</span></div><div class="row"><button type="button" data-a="p"></button><button type="button" data-a="l" aria-pressed="false">Devagar</button><button type="button" data-a="g">Girar</button></div><p class="leg"><i style="background:#e2354b"></i>Trabalha: ${lista(ex.at)}${ex.ap?`<br><i style="background:#f2a35b"></i>Ajuda: ${lista(ex.ap)}`:''}</p>`;
+ const tela=el.querySelector('.tela'),b=a=>el.querySelector(`[data-a=${a}]`),fase=el.querySelector('.fase');let anda=!calmo.matches,lento=false;
+ r=B.liga(tela,s);r.fase=f=>{const t=f==='segura'?'Segure a posição':f==='entra'?'Entre na posição':'';if(fase.textContent!==t)fase.textContent=t};r.girou=()=>el.querySelector('.dedo').hidden=true;r.caiu=parada;
+ const bt=()=>b('p').textContent=anda?'Pausar':'Ver movimento';bt();r.anda(anda);
+ b('p').onclick=()=>{anda=!anda;bt();r.anda(anda)};b('l').onclick=()=>{lento=!lento;b('l').setAttribute('aria-pressed',lento);r.devagar(lento);if(!anda){anda=true;bt();r.anda(true)}};
+ b('g').onclick=()=>{let n=0;const g=()=>{r.gira(Math.PI/40);if(++n<20)requestAnimationFrame(g)};if(calmo.matches)r.gira(Math.PI/2);else g();r.girou()};
+ const io=new IntersectionObserver(e=>r.visivel(e.at(-1).isIntersecting));io.observe(tela);el.fecha=()=>{io.disconnect();r.fim()}}
+ catch{if(el.isConnected)parada()}}
+const vivos=new Set;new MutationObserver(()=>{for(const e of vivos)if(!e.isConnected){vivos.delete(e);e.fecha?.()}for(const e of document.querySelectorAll('.mv:not([data-ok])')){vivos.add(e);liga(e)}}).observe(document.documentElement,{childList:true,subtree:true});
 window.movimento=(s,n)=>`<div class="mv" data-mv="${s}" data-n="${n}"></div>`;
 }

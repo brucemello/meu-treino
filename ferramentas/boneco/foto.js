@@ -1,0 +1,2 @@
+import{Cena}from'./corpo.js';import{EX}from'./exercicios.js';
+window.nomes=Object.keys(EX);window.EXS=EX;window.foto=(n,i,w=240,h=240,az)=>{const cv=document.createElement('canvas'),ex={...EX[n],foto:1};if(az!=null)ex.az=az;if(typeof i==='object'){const[a,b,u]=i;const c=new Cena(cv,ex,w,h,1);c.desenha(a,b,u,0);const d=cv.toDataURL('image/png');c.fim();return d}const c=new Cena(cv,ex,w,h,2);c.desenha(i,i,0,ex.ini!=null?(i?0:.5):i/ex.k.length);const d=cv.toDataURL('image/png');c.fim();return d};window.ok=1;

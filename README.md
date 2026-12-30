@@ -4,7 +4,7 @@ Aplicativo de treino para instalar no celular. Funciona sem internet, e os trein
 
 No iPhone: abra o endereço no Safari, toque em Compartilhar e em "Adicionar à Tela de Início".
 
-Ilustrações dos exercícios: [Everkinetic](https://github.com/everkinetic/data), licença CC BY-SA 4.0. Detalhes em `exercicios/LICENCA.md`.
+Exercícios em movimento: boneco 3D próprio, com three.js (licença MIT). Detalhes em `exercicios/LICENCA.md`.
 
 Depois de mudar qualquer arquivo, rode `python3 ferramentas/gera-sw.py` para o celular receber a versão nova.
 
@@ -12,7 +12,7 @@ O perfil lê relatórios de bioimpedância (foto, print ou PDF) no próprio apar
 
 Esportes: o app lê o print do resumo do exercício (Fitness ou Saúde) no próprio aparelho. Um app web não tem acesso direto ao app Saúde do iPhone.
 
-Movimento dos exercícios: `movimento/*.webp` tem 9 quadros por exercício (3 x 3), tocados por `movimento.js`.
+`movimento.js` mostra o exercício e carrega o `boneco.js`. Para mudar posições, veja `ferramentas/boneco/LEIAME.md`.
 
 Análise de composição corporal (formatos C, I e D): `analise.js`. As referências por altura e sexo são uma estimativa do app, não o cálculo oficial de um aparelho.
 

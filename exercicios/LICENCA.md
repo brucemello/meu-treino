@@ -1,9 +1,5 @@
-# Ilustrações dos exercícios
+# Imagens dos exercícios
 
-Ilustrações da Everkinetic (Greg Priday), https://github.com/everkinetic/data, licença Creative Commons Atribuição-CompartilhaIgual 4.0 (CC BY-SA 4.0): https://creativecommons.org/licenses/by-sa/4.0/
+Imagens e movimentos feitos para este app com um boneco 3D próprio. O código do boneco está em `ferramentas/boneco/`.
 
-Mudanças: recortadas, reduzidas, convertidas para WebP e com as duas posições lado a lado.
-
-Movimento: os quadros da pasta `movimento/` foram gerados a partir das duas posições de cada desenho, com os quadros do meio criados por interpolação (RIFE). São obras derivadas, na mesma licença CC BY-SA 4.0.
-
-Desenhos feitos para este app, na mesma licença: prancha, cadeira-na-parede, canoa-isometrica, burpee, escalador, kettlebell-swing, pular-corda, corda-naval e elevacao-pelvica.
+O 3D usa a biblioteca three.js (https://threejs.org), licença MIT, incluída em `boneco.js`.
