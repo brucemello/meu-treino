@@ -20,7 +20,7 @@ button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border:1.5px so
 .pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}:focus-visible{outline:3px solid var(--inferior);outline-offset:2px}summary{cursor:pointer;font-weight:600;padding-block:10px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{justify-content:space-between}.row a{color:inherit;font-weight:600}#arq{position:absolute;opacity:0;width:1px;height:1px}
 #aviso{background:var(--soft);border-radius:8px;padding:10px 14px;margin-top:16px}#num{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;border-top:3px solid var(--ink);padding-top:12px;margin-top:20px;font-size:14px;line-height:1.25}#num .n{font-size:38px;display:block}
-#ini{padding-top:26px;max-width:680px}#ini h2{font-size:clamp(38px,9vw,58px);line-height:1;margin-bottom:14px}#ini ol{padding-left:22px;margin:22px 0 0}#ini li{padding-block:5px}#ini .row{margin-top:20px}#exa{margin-top:26px}
+#ini{padding-top:26px;max-width:680px}#ini h2{font-size:clamp(38px,9vw,58px);line-height:1;margin-bottom:14px}#ini ol{padding-left:22px;margin:22px 0 0}#ini li{padding-block:5px}#ini .row{margin-top:20px}#msg:not(:empty){background:var(--soft);border-radius:8px;padding:10px 14px}#exa{margin-top:26px}#cx{margin-top:20px;max-width:680px}#cx textarea{display:block;width:100%;margin:6px 0 10px;font:inherit;color:inherit;background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:10px}
 #al{list-style:none;margin:20px 0 0;padding:0}#al button{width:100%;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 8px;font-weight:400}#al button:hover{background:var(--soft)}
 #al .l{font:700 44px/1 "Barlow Condensed","Arial Narrow",sans-serif;text-align:center;color:light-dark(#0b8573,#2cc4ae)}#al b{font-size:18px;display:block}#al .f{text-align:right;font-size:14px;color:var(--mut);line-height:1.2}#al .f .n{font-size:26px;color:var(--ink);display:block}
 .av{color:light-dark(#b3192f,#ff7486);font-weight:600;font-size:14px;display:block}#al [aria-current=true]{background:var(--soft);box-shadow:inset 4px 0 var(--ink)}
@@ -32,13 +32,14 @@ button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border:1.5px so
 </style></head><body><main>
 <div class="row sp"><h1>Personal</h1><button id="vt">Voltar ao treino</button></div>
 <div id="aviso" hidden><div class="row sp"><span><b>Demonstração.</b> Estes alunos e números são fictícios.</span><button id="sai">Sair da demonstração</button></div></div>
-<label for="arq" hidden>Arquivos dos alunos</label><input type="file" id="arq" multiple accept=".txt,.json,text/plain,application/json" tabindex="-1" aria-label="Arquivos dos alunos">
-<div id="ini"><h2>Veja quem está evoluindo e quem precisa de você</h2><p>O aluno treina com o app Meu treino e manda um arquivo. Aqui você vê a bioimpedância, a frequência e as cargas dele em uma tela só.</p>
-<div class="row"><button class="pri" id="dem">Ver com alunos de exemplo</button><button id="im1">Importar aluno</button></div>
-<div id="exa"></div>
-<ol><li>O aluno abre o Perfil no app e toca em "Enviar para o personal".</li><li>Você recebe o arquivo pelo WhatsApp ou e-mail e salva no celular.</li><li>Aqui, toque em "Importar aluno" e escolha o arquivo. Um arquivo novo atualiza o mesmo aluno.</li></ol>
-<p class="mut" style="margin-top:18px">Os dados ficam só neste aparelho, sem conta e sem servidor. São dados de saúde: use apenas com a autorização do aluno.</p></div>
+<label for="arq" hidden>Arquivos dos alunos</label><input type="file" id="arq" multiple tabindex="-1" aria-label="Arquivos dos alunos">
+<form id="cx" hidden><label for="cod">Cole aqui o código que o aluno mandou</label><textarea id="cod" rows="4" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><div class="row"><button class="pri">Abrir aluno</button><button type="button" id="cxf">Cancelar</button></div></form>
 <p id="msg" role="status" style="margin-top:14px"></p>
-<div id="pan" hidden><div id="li"><div id="num"></div><ul id="al"></ul><div class="row" style="margin-top:16px"><button id="im2">Importar aluno</button></div><p class="mut" style="margin-top:12px">Os dados ficam só neste aparelho. Guarde os arquivos recebidos como cópia.</p></div><div id="fi"></div></div>
+<div id="ini"><h2>Veja quem está evoluindo e quem precisa de você</h2><p>O aluno treina com o app Meu treino e manda um arquivo. Aqui você vê a bioimpedância, a frequência e as cargas dele em uma tela só.</p>
+<div class="row"><button class="pri" id="dem">Ver com alunos de exemplo</button><button id="im1">Importar arquivo</button><button class="meu">Usar meus dados</button><button class="cola">Colar código</button></div>
+<div id="exa"></div>
+<ol><li>O aluno abre o Perfil no app e vai até "Mostrar ao personal".</li><li>Ele manda pelo WhatsApp um arquivo ou um código.</li><li>Aqui, toque em "Colar código" ou em "Importar arquivo". Dados novos atualizam o mesmo aluno.</li></ol>
+<p class="mut" style="margin-top:18px">Os dados ficam só neste aparelho, sem conta e sem servidor. São dados de saúde: use apenas com a autorização do aluno.</p></div>
+<div id="pan" hidden><div id="li"><div id="num"></div><ul id="al"></ul><div class="row" style="margin-top:16px"><button id="im2">Importar arquivo</button><button class="meu">Usar meus dados</button><button class="cola">Colar código</button></div><p class="mut" style="margin-top:12px">Os dados ficam só neste aparelho. Guarde os arquivos recebidos como cópia.</p></div><div id="fi"></div></div>
 </main><script src="analise.js"></script><script src="personal.js"></script>
 <script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body></html>

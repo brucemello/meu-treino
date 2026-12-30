@@ -44,16 +44,16 @@ document.body.insertAdjacentHTML('beforeend',`<dialog id="perfil" aria-labelledb
 <section><h3>Situação atual</h3><div id="res2"></div><p class="mut" id="imcn" style="margin-top:8px"></p></section>
 <section><h3>Análise de performance</h3><div id="anc"></div></section>
 <section><h3>Medições</h3><p class="mut">Importe uma foto, um print ou o PDF da bioimpedância. Você confere os números antes de salvar.</p>
-<div class="row"><button class="pri" id="impb">Importar bioimpedância</button><button id="manb">Preencher à mão</button></div><label class="sr" for="impin">Relatório de bioimpedância</label><input type="file" id="impin" accept="image/*,application/pdf,.pdf" tabindex="-1">
+<div class="row"><button class="pri" id="impb">Importar bioimpedância</button><button id="manb">Preencher à mão</button></div><label class="sr" for="impin">Relatório de bioimpedância</label><input type="file" id="impin" tabindex="-1">
 <p id="pav" role="status" style="margin-top:10px"></p><div id="ficha" hidden></div><ul id="hist" style="margin-top:16px"></ul></section>
 <section id="evo"><h3>Evolução</h3><label for="gsel">Medida<select id="gsel"></select></label><div id="graf"></div></section>
 <section><h3>Desempenho nos treinos</h3><div id="ant"></div></section>
 <section><h3>Saúde</h3><div class="pg">${[['lesoes','Lesões ou dores','Ex.: dor no ombro direito'],['cond','Condições de saúde','Ex.: pressão alta, diabetes, asma'],['remedios','Remédios em uso',''],['alergias','Alergias','']].map(([k,n,e])=>`<label class="t" for="p-${k}">${n}<textarea id="p-${k}" data-p="${k}" maxlength="1000" placeholder="${e}"></textarea></label>`).join('')}
 <label class="t" for="p-contato">Contato de emergência<input id="p-contato" data-p="contato" maxlength="120" placeholder="Nome e telefone" autocomplete="off"></label></div>
 <p class="mut" style="margin-top:12px">Este perfil é um registro seu e não substitui avaliação médica. Para interpretar os resultados, fale com um médico, nutricionista ou educador físico.</p></section>
-<section><h3>Mostrar ao personal</h3><p>Envie um arquivo com suas medições e treinos dos últimos 6 meses. O personal abre no painel dele e vê sua evolução.</p>
+<section><h3>Mostrar ao personal</h3><p>Envie suas medições e treinos dos últimos 6 meses, em arquivo ou em um código para colar no WhatsApp. O personal abre no painel dele e vê sua evolução.</p>
 <label for="pcs" style="display:flex;gap:10px;align-items:center;margin-top:12px;color:var(--ink);font-size:16px;min-height:44px"><input type="checkbox" id="pcs" style="width:22px;height:22px;min-height:0;flex:none;margin:0">Incluir pressão, lesões, condições de saúde, remédios e alergias</label>
-<div class="row"><button class="pri" id="pen">Enviar para o personal</button></div><p id="pes" role="status" style="margin-top:10px"></p>
+<div class="row"><button class="pri" id="pen">Enviar para o personal</button><button id="pco">Copiar código</button></div><p id="pes" role="status" style="margin-top:10px"></p>
 <p class="mut" style="margin-top:10px">O arquivo leva nome, idade, sexo, altura, objetivo, medições e treinos. Só recebe quem você escolher. É personal? <a href="personal.html" style="color:inherit;font-weight:600">Abra o painel do personal</a>.</p></section>
 </div></dialog>`);
 const av=t=>{$('pav').textContent=t||''};
@@ -97,10 +97,10 @@ $('impin').onchange=async e=>{const a=e.target.files[0];e.target.value='';if(!a)
 for(const e of document.querySelectorAll('[data-p]'))e.onchange=()=>{const k=e.dataset.p,t=e.value.trim();if(k==='altura'){let v=Number(t.replace(',','.'));if(v>0&&v<3)v=Math.round(v*100);if(t&&!(v>=100&&v<=230)){e.setAttribute('aria-invalid','true');av('');$('imcn').textContent='Altura: use centímetros, entre 100 e 230.';return}e.removeAttribute('aria-invalid');if(t){D.p.altura=v;e.value=nf(v)}else delete D.p.altura}else if(t)D.p[k]=t;else delete D.p[k];grava();resumo();analisa()};
 $('gsel').onchange=e=>{gk=e.target.value;graf()};$('pfb').onclick=()=>{campos();$('perfil').showModal();$('perfil').scrollTop=0;tudo()};$('pff').onclick=()=>{document.activeElement?.blur();$('perfil').close()};
 $('p-nasc').max=hoje();
-$('pen').onclick=async()=>{const A='meu-treino-id';let id=localStorage.getItem(A);if(!id){id=[...crypto.getRandomValues(new Uint8Array(8))].map(b=>b.toString(16).padStart(2,'0')).join('');try{localStorage.setItem(A,id)}catch{}}
- if(!D.p.nome){$('pes').textContent='Preencha seu nome em "Seus dados" para o personal saber de quem é.';return}
- const l=dt(hoje());l.setDate(l.getDate()-183);const de=analise.iso(l),p={nome:D.p.nome,idade:idade(),sexo:D.p.sexo,altura:D.p.altura,objetivo:D.p.objetivo,nivel:D.p.nivel};if($('pcs').checked)for(const k of['lesoes','cond','remedios','alergias'])p[k]=D.p[k];
- const j={app:'meu-treino-aluno',v:1,id,em:hoje(),p,m:$('pcs').checked?D.m:Object.fromEntries(Object.entries(D.m).map(([d,{sis,dia,fc,...x}])=>[d,x]).filter(([,x])=>Object.keys(x).length)),itens:itens().filter(x=>x.dia>=de&&x.dia<=hoje())},f='evolucao-'+(D.p.nome.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')||'aluno')+'-'+hoje()+'.txt';
+const pacote=()=>{if(!D.p.nome){$('pes').textContent='Preencha seu nome em "Seus dados" para o personal saber de quem é.';return null}return analise.pacote(D,itens(),$('pcs').checked)};
+$('pen').onclick=async()=>{const j=pacote();if(!j)return;const f='evolucao-'+(D.p.nome.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')||'aluno')+'-'+hoje()+'.txt';
  try{await(await claude.use('downloads')).save({filename:f,data:new Blob([JSON.stringify(j)],{type:'text/plain'})});$('pes').textContent='Arquivo pronto. Envie para o personal pelo WhatsApp ou e-mail.'}catch(e){$('pes').textContent=e?.code==='declined'?'Envio cancelado.':'Não consegui criar o arquivo. Tente de novo.'}};
+// O texto é entregue como promessa: o Safari só deixa copiar durante o toque.
+$('pco').onclick=async()=>{const j=pacote();if(!j)return;const t=analise.codifica(j);try{if(window.ClipboardItem)await navigator.clipboard.write([new ClipboardItem({'text/plain':t.then(x=>new Blob([x],{type:'text/plain'}))})]);else await navigator.clipboard.writeText(await t);$('pes').textContent='Código copiado. Cole na conversa com o personal; ele cola no painel dele.'}catch{$('pes').textContent='O celular não deixou copiar. Use "Enviar para o personal".'}};
 window.perfil={dados:()=>D,restaura(j){if(!j)return;const n=limpa(j);D={p:{...D.p,...n.p},m:{...D.m,...n.m}};grava();campos();tudo()}};
 }
