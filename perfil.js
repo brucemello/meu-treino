@@ -29,7 +29,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #fimg{max-width:100%;max-height:300px;display:block;border-radius:8px;margin:10px 0}#hist{list-style:none;margin:0;padding:0}#hist li{border-top:1px solid var(--line);padding:10px 0;display:flex;gap:10px;align-items:center;justify-content:space-between}#hist b{display:block}#hist button{flex:none}
 #graf svg{display:block;width:100%;height:190px;margin-top:10px}#graf text{font:13px Barlow,system-ui,sans-serif;fill:var(--mut)}#graf .v{fill:var(--ink);font-weight:600;font-size:15px}
 </style>`);
-const h1=document.querySelector('h1');h1.insertAdjacentHTML('afterend','<button id="pfb">Perfil</button>');const cab=document.createElement('div');cab.className='row sp';h1.before(cab);cab.append(h1,$('pfb'));
+const h1=document.querySelector('h1');h1.insertAdjacentHTML('afterend','<button id="pfb">Perfil</button>');const cab=document.createElement('div');cab.className='row sp';h1.before(cab);const bts=document.createElement('div');bts.className='row';bts.style.flexWrap='nowrap';const psb=document.createElement('button');psb.id='psb';psb.textContent='Personal';psb.setAttribute('aria-label','Abrir o modo personal');psb.onclick=()=>location.href='personal.html';bts.append(psb,$('pfb'));cab.append(h1,bts);
 const op=(v,l)=>l.map(x=>`<option${x===v?' selected':''}>${x}</option>`).join('');
 document.body.insertAdjacentHTML('beforeend',`<dialog id="perfil" aria-labelledby="pft"><div>
 <header class="row sp"><h2 id="pft">Perfil</h2><button id="pff">Fechar</button></header>
