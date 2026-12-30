@@ -145,6 +145,8 @@ input,select{height:44px;width:100%;border:1.5px solid var(--line);border-radius
 <p id="eer" role="alert" style="margin-top:10px"></p><div class="row" style="margin-top:12px"><button id="eok">Salvar</button></div></form></dialog>
 <div id="toast" role="status" hidden><span></span><button id="undo">Desfazer</button></div>
 <script src="local.js"></script>
+<script src="movimento.js"></script>
+<script src="analise.js"></script>
 <script src="leitor.js" defer></script>
 <script src="perfil.js" defer></script>
 <script>
@@ -361,7 +363,7 @@ $('ef').onsubmit=e=>{e.preventDefault();const er=[],o={},L={h:['Horas',0,23],m:[
  cria(crypto.randomUUID(),{dia:sel,mes:sel.slice(0,7),grupo:'esporte',series:null,reps:null,carga:null,un:'min',feito:true,ord:ordem=Math.max(ordem+1,Date.now()),...d}).then(()=>{$('esp').close();$('post').scrollIntoView({block:'start'})},()=>{$('eer').textContent='Não consegui salvar. O espaço do aparelho pode ter acabado.'})};
 function linha(id){const li=document.createElement('li');li.className='ex';
  li.innerHTML=`<div class="top"><button class="ck"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M4 11.5l5 5 9-11"/></svg></button><div><h3></h3><span class="mut"></span></div><button class="del"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2"><path d="M4 4l12 12M16 4L4 16"/></svg></button></div><div class="f">${[['series','Séries'],['reps','Repet.'],['carga','Carga kg']].map(([k,n])=>`<label>${n}<input id="${k}-${id}" data-k="${k}" inputmode="decimal" maxlength="6" autocomplete="off"></label>`).join('')}<div class="tp"><label>Tempo<input id="tempo-${id}" data-k="tempo" inputmode="decimal" maxlength="6" autocomplete="off"></label><label>Unidade<select id="un-${id}"><option value="s">seg</option><option value="min">min</option></select></label></div></div><button class="cf" aria-expanded="false">Como fazer</button><div class="como" hidden></div>`;
- const cf=li.querySelector('.cf'),cm=li.querySelector('.como');cf.onclick=()=>{const n=val(id).nome,p=acha(n)?.p;cm.innerHTML=figura(n)+(p?`<ol>${p.map(x=>`<li>${x}</li>`).join('')}</ol>`:'')+'<a target="_blank" rel="noopener">Ver vídeos no YouTube</a>';cm.lastChild.href='https://www.youtube.com/results?search_query='+encodeURIComponent('como fazer '+n+' execução correta');cm.hidden=!cm.hidden;cf.setAttribute('aria-expanded',!cm.hidden)};
+ const cf=li.querySelector('.cf'),cm=li.querySelector('.como');cf.onclick=()=>{const n=val(id).nome,p=acha(n)?.p;cm.innerHTML=mexe(n)+(p?`<ol>${p.map(x=>`<li>${x}</li>`).join('')}</ol>`:'')+'<a target="_blank" rel="noopener">Ver vídeos no YouTube</a>';cm.lastChild.href='https://www.youtube.com/results?search_query='+encodeURIComponent('como fazer '+n+' execução correta');cm.hidden=!cm.hidden;cf.setAttribute('aria-expanded',!cm.hidden)};
  li.querySelector('.ck').onclick=()=>muda(id,{feito:!val(id).feito});
  li.querySelector('.del').onclick=()=>apaga(id);
  li.querySelector('select').onchange=e=>muda(id,{un:e.target.value});
@@ -397,6 +399,7 @@ function desenha(){
   for(const q of li.querySelectorAll('input'))if(q!==document.activeElement){const v=e[q.dataset.k]==null?'':String(e[q.dataset.k]).replace('.',',');if(q.value!==v)q.value=v}
   if(e.grupo==='esporte')li.querySelector('.em p').textContent=[dose(e),e.fcx?'máximo '+e.fcx+' bpm':'',e.kcal&&e.kcalt?'total '+e.kcalt+' kcal':''].filter(Boolean).join(', ')||'Sem dados do relógio';else li.querySelector('select').value=e.un==='s'?'s':'min'})}
 const slug=n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-');
+const mexe=n=>acha(n)?movimento(slug(n),n):'';
 const figura=n=>acha(n)?`<img class="fg" src="exercicios/${slug(n)}.webp" width="480" height="240" loading="lazy" alt="">`:'';
 // Catálogo com imagens: escolhe vários e coloca todos de uma vez no dia.
 const FO=['Peito','Costas','Ombro','Braço','Coxa','Glúteo e panturrilha','Abdômen','Isometria','Dinâmico'],esc=new Set();let cgr='',cfo='',cqt='';
@@ -405,14 +408,14 @@ function lista(){const q=limpo(cqt),ja=new Set(doDia(sel).map(e=>e.nome));
  $('cg').innerHTML=[['','Todos'],...KA.map(g=>[g,G[g].s])].map(([g,n])=>`<button data-g="${g}" aria-pressed="${g===cgr}">${n}</button>`).join('');
  const fs=FO.filter(f=>EX.some(e=>e.f===f&&(!cgr||e.g===cgr)));$('cfoco').innerHTML=fs.map(f=>`<button data-f="${f}" aria-pressed="${f===cfo}">${f}</button>`).join('');
  const x=EX.filter(e=>(!cgr||e.g===cgr)&&(!cfo||e.f===cfo)&&(!q||limpo(e.n+' '+e.f).includes(q))).sort((a,b)=>FO.indexOf(a.f)-FO.indexOf(b.f));
- $('cards').innerHTML=x.map(e=>{const on=esc.has(e.n),d=ja.has(e.n);return`<div class="cd${on||d?' on':''}" style="--c:var(--${e.g})"><button class="es" data-n="${e.n}" aria-pressed="${on||d}"${d?' disabled':''}>${figura(e.n)}<b>${e.n}</b><small>${d?'Já está no dia':on?'Escolhido':e.f}</small></button><button class="ver" data-v="${e.n}" aria-label="Como fazer: ${e.n}">Como fazer</button></div>`}).join('');
+ $('cards').innerHTML=x.map(e=>{const on=esc.has(e.n),d=ja.has(e.n);return`<div class="cd${on||d?' on':''}" style="--c:var(--${e.g})"><button class="es" data-n="${e.n}" aria-pressed="${on||d}"${d?' disabled':''}>${figura(e.n)}<b>${e.n}</b><small>${d?'Já está no dia':on?'Escolhido':e.f}</small></button><button class="ver" data-v="${e.n}" aria-label="Ver movimento: ${e.n}">Ver movimento</button></div>`}).join('');
  $('nada').hidden=!!x.length||!q;conta()}
 function conta(){const n=esc.size;$('pe').style.display=n?'':'none';$('qt').textContent=n===1?'1 escolhido':n+' escolhidos'}
 function abre(g){cgr=g||'';cfo='';cqt='';$('busca').value='';esc.clear();$('det').hidden=true;$('lis').hidden=false;lista();$('cat').showModal();$('cat').scrollTop=0}
 function troca(n){esc.has(n)?esc.delete(n):esc.add(n);const b=[...$('cards').querySelectorAll('.es')].find(b=>b.dataset.n===n);if(b){const on=esc.has(n);b.setAttribute('aria-pressed',on);b.parentNode.classList.toggle('on',on);b.querySelector('small').textContent=on?'Escolhido':acha(n).f}conta()}
 let volta=0;
 function detalhe(n){const e=acha(n),d=doDia(sel).some(x=>x.nome===n);volta=$('cat').scrollTop;
- $('det').innerHTML=`<button data-x="volta">Voltar para a lista</button><h2 style="margin-top:16px">${e.n}</h2><p class="mut">${G[e.g].n}, ${e.f.toLowerCase()}</p>${figura(n)}<ol>${e.p.map(p=>`<li>${p}</li>`).join('')}</ol><a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent('como fazer '+n+' execução correta')}">Ver vídeos no YouTube</a><div class="row">${d?'<p class="mut">Já está no dia.</p>':`<button data-x="esc" data-n="${n}">${esc.has(n)?'Tirar da escolha':'Escolher este'}</button>`}</div>`;
+ $('det').innerHTML=`<button data-x="volta">Voltar para a lista</button><h2 style="margin-top:16px">${e.n}</h2><p class="mut">${G[e.g].n}, ${e.f.toLowerCase()}</p>${mexe(n)}<ol>${e.p.map(p=>`<li>${p}</li>`).join('')}</ol><a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent('como fazer '+n+' execução correta')}">Ver vídeos no YouTube</a><div class="row">${d?'<p class="mut">Já está no dia.</p>':`<button data-x="esc" data-n="${n}">${esc.has(n)?'Tirar da escolha':'Escolher este'}</button>`}</div>`;
  $('lis').hidden=true;$('det').hidden=false;$('cat').scrollTop=0}
 function fechaDet(){$('det').hidden=true;$('lis').hidden=false;$('cat').scrollTop=volta}
 $('cards').onclick=e=>{const v=e.target.closest('.ver'),b=e.target.closest('.es');if(v)detalhe(v.dataset.v);else if(b&&!b.disabled)troca(b.dataset.n)};

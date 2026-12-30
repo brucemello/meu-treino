@@ -42,13 +42,19 @@ document.body.insertAdjacentHTML('beforeend',`<dialog id="perfil" aria-labelledb
 <label for="p-nivel">Experiência<select id="p-nivel" data-p="nivel"><option value="">Escolher</option>${op('',['Iniciante','Intermediário','Avançado'])}</select></label>
 <label class="t" for="p-objetivo">Objetivo<select id="p-objetivo" data-p="objetivo"><option value="">Escolher</option>${op('',['Ganhar massa muscular','Perder gordura','Ganhar força','Melhorar o condicionamento','Cuidar da saúde','Voltar de uma lesão'])}</select></label></div></section>
 <section><h3>Situação atual</h3><div id="res2"></div><p class="mut" id="imcn" style="margin-top:8px"></p></section>
+<section><h3>Análise de performance</h3><div id="anc"></div></section>
 <section><h3>Medições</h3><p class="mut">Importe uma foto, um print ou o PDF da bioimpedância. Você confere os números antes de salvar.</p>
 <div class="row"><button class="pri" id="impb">Importar bioimpedância</button><button id="manb">Preencher à mão</button></div><label class="sr" for="impin">Relatório de bioimpedância</label><input type="file" id="impin" accept="image/*,application/pdf,.pdf" tabindex="-1">
 <p id="pav" role="status" style="margin-top:10px"></p><div id="ficha" hidden></div><ul id="hist" style="margin-top:16px"></ul></section>
 <section id="evo"><h3>Evolução</h3><label for="gsel">Medida<select id="gsel"></select></label><div id="graf"></div></section>
+<section><h3>Desempenho nos treinos</h3><div id="ant"></div></section>
 <section><h3>Saúde</h3><div class="pg">${[['lesoes','Lesões ou dores','Ex.: dor no ombro direito'],['cond','Condições de saúde','Ex.: pressão alta, diabetes, asma'],['remedios','Remédios em uso',''],['alergias','Alergias','']].map(([k,n,e])=>`<label class="t" for="p-${k}">${n}<textarea id="p-${k}" data-p="${k}" maxlength="1000" placeholder="${e}"></textarea></label>`).join('')}
 <label class="t" for="p-contato">Contato de emergência<input id="p-contato" data-p="contato" maxlength="120" placeholder="Nome e telefone" autocomplete="off"></label></div>
 <p class="mut" style="margin-top:12px">Este perfil é um registro seu e não substitui avaliação médica. Para interpretar os resultados, fale com um médico, nutricionista ou educador físico.</p></section>
+<section><h3>Mostrar ao personal</h3><p>Envie um arquivo com suas medições e treinos dos últimos 6 meses. O personal abre no painel dele e vê sua evolução.</p>
+<label for="pcs" style="display:flex;gap:10px;align-items:center;margin-top:12px;color:var(--ink);font-size:16px;min-height:44px"><input type="checkbox" id="pcs" style="width:22px;height:22px;min-height:0;flex:none;margin:0">Incluir pressão, lesões, condições de saúde, remédios e alergias</label>
+<div class="row"><button class="pri" id="pen">Enviar para o personal</button></div><p id="pes" role="status" style="margin-top:10px"></p>
+<p class="mut" style="margin-top:10px">O arquivo leva nome, idade, sexo, altura, objetivo, medições e treinos. Só recebe quem você escolher. É personal? <a href="personal.html" style="color:inherit;font-weight:600">Abra o painel do personal</a>.</p></section>
 </div></dialog>`);
 const av=t=>{$('pav').textContent=t||''};
 function campos(){for(const e of document.querySelectorAll('[data-p]')){const v=D.p[e.dataset.p];e.value=v==null?'':e.dataset.p==='altura'?nf(v):v}}
@@ -64,7 +70,9 @@ function graf(){const tem=T.filter(m=>serie(m[0]).length>1);$('evo').hidden=!tem
  const s=serie(gk),W=Math.max(280,$('graf').clientWidth||340),H=190,x0=12,x1=W-12,t0=+dt(s[0].d),t1=+dt(s.at(-1).d),vs=s.map(p=>p.v);let a=Math.min(...vs),b=Math.max(...vs);const f=(b-a)*.15||Math.max(1,b*.02);a-=f;b+=f;
  const X=d=>x0+(+dt(d)-t0)/(t1-t0)*(x1-x0),Y=v=>138-(v-a)/(b-a)*100,P=s.map(p=>[X(p.d),Y(p.v)]),u=MK.get(gk)[2];
  $('graf').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(MK.get(gk)[1])}: ${nf(vs[0],2)} em ${br(s[0].d)}, ${nf(vs.at(-1),2)} em ${br(s.at(-1).d)}"><path d="M${x0} 164H${x1}" stroke="var(--line)"/><path d="M${P.map(p=>p.map(n=>n.toFixed(1)).join(' ')).join('L')}" fill="none" stroke="var(--inferior)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>${P.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="5" fill="var(--inferior)" stroke="var(--bg)" stroke-width="2"/>`).join('')}<text class="v" x="${x0}" y="${P[0][1]-14}">${nf(vs[0],2)}</text><text class="v" x="${x1}" y="${P.at(-1)[1]+(P.at(-2)[1]<P.at(-1)[1]-4?24:-14)}" text-anchor="end">${nf(vs.at(-1),2)} ${u==='nível'?'':u}</text><text x="${x0}" y="184">${br(s[0].d)}</text><text x="${x1}" y="184" text-anchor="end">${br(s.at(-1).d)}</text></svg>`}
-const tudo=()=>{resumo();hist();graf()};
+const itens=()=>{try{return Object.values(JSON.parse(localStorage.getItem('meu-treino-v1')||'{}'))}catch{return[]}};
+const analisa=()=>{$('anc').innerHTML=analise.corpo(D.p,D.m);$('ant').innerHTML=analise.treino(itens())};
+const tudo=()=>{resumo();hist();graf();analisa()};
 let url=null,antes=null;
 function fechaF(){$('ficha').hidden=true;$('ficha').innerHTML='';antes=null;if(url){URL.revokeObjectURL(url);url=null}}
 // ficha: a mesma para importar, preencher e editar
@@ -86,8 +94,13 @@ $('impin').onchange=async e=>{const a=e.target.files[0];e.target.value='';if(!a)
   ficha(v,{titulo:n?'Confira a medição':'Preencha a medição',lido:n>0});av(n?(n===1?'Encontrei 1 medida':'Encontrei '+n+' medidas')+' no relatório.'+(v.data?'':' Não achei a data, então coloquei a de hoje.'):'Não reconheci as medidas desse relatório. Preencha à mão olhando para ele, ou tente uma foto mais nítida e reta.')}
  catch{av(navigator.onLine?'Não consegui ler esse arquivo. Tente uma foto nítida, um print ou o PDF.':'Na primeira vez, a leitura precisa de internet para baixar o leitor. Conecte e tente de novo.')}
  $('impb').disabled=false};
-for(const e of document.querySelectorAll('[data-p]'))e.onchange=()=>{const k=e.dataset.p,t=e.value.trim();if(k==='altura'){let v=Number(t.replace(',','.'));if(v>0&&v<3)v=Math.round(v*100);if(t&&!(v>=100&&v<=230)){e.setAttribute('aria-invalid','true');av('');$('imcn').textContent='Altura: use centímetros, entre 100 e 230.';return}e.removeAttribute('aria-invalid');if(t){D.p.altura=v;e.value=nf(v)}else delete D.p.altura}else if(t)D.p[k]=t;else delete D.p[k];grava();resumo()};
+for(const e of document.querySelectorAll('[data-p]'))e.onchange=()=>{const k=e.dataset.p,t=e.value.trim();if(k==='altura'){let v=Number(t.replace(',','.'));if(v>0&&v<3)v=Math.round(v*100);if(t&&!(v>=100&&v<=230)){e.setAttribute('aria-invalid','true');av('');$('imcn').textContent='Altura: use centímetros, entre 100 e 230.';return}e.removeAttribute('aria-invalid');if(t){D.p.altura=v;e.value=nf(v)}else delete D.p.altura}else if(t)D.p[k]=t;else delete D.p[k];grava();resumo();analisa()};
 $('gsel').onchange=e=>{gk=e.target.value;graf()};$('pfb').onclick=()=>{campos();$('perfil').showModal();$('perfil').scrollTop=0;tudo()};$('pff').onclick=()=>{document.activeElement?.blur();$('perfil').close()};
 $('p-nasc').max=hoje();
+$('pen').onclick=async()=>{const A='meu-treino-id';let id=localStorage.getItem(A);if(!id){id=[...crypto.getRandomValues(new Uint8Array(8))].map(b=>b.toString(16).padStart(2,'0')).join('');try{localStorage.setItem(A,id)}catch{}}
+ if(!D.p.nome){$('pes').textContent='Preencha seu nome em "Seus dados" para o personal saber de quem é.';return}
+ const l=dt(hoje());l.setDate(l.getDate()-183);const de=analise.iso(l),p={nome:D.p.nome,idade:idade(),sexo:D.p.sexo,altura:D.p.altura,objetivo:D.p.objetivo,nivel:D.p.nivel};if($('pcs').checked)for(const k of['lesoes','cond','remedios','alergias'])p[k]=D.p[k];
+ const j={app:'meu-treino-aluno',v:1,id,em:hoje(),p,m:$('pcs').checked?D.m:Object.fromEntries(Object.entries(D.m).map(([d,{sis,dia,fc,...x}])=>[d,x]).filter(([,x])=>Object.keys(x).length)),itens:itens().filter(x=>x.dia>=de&&x.dia<=hoje())},f='evolucao-'+(D.p.nome.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')||'aluno')+'-'+hoje()+'.txt';
+ try{await(await claude.use('downloads')).save({filename:f,data:new Blob([JSON.stringify(j)],{type:'text/plain'})});$('pes').textContent='Arquivo pronto. Envie para o personal pelo WhatsApp ou e-mail.'}catch(e){$('pes').textContent=e?.code==='declined'?'Envio cancelado.':'Não consegui criar o arquivo. Tente de novo.'}};
 window.perfil={dados:()=>D,restaura(j){if(!j)return;const n=limpa(j);D={p:{...D.p,...n.p},m:{...D.m,...n.m}};grava();campos();tudo()}};
 }
