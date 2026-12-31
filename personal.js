@@ -41,7 +41,7 @@ function tela(){const L=lista().map(resumo).sort((x,y)=>y.av.length-x.av.length|
  $('al').innerHTML=L.map(r=>`<li><button data-i="${r.a.id}" aria-current="${ab===r.a.id}"><span class="l"${r.letra?` aria-label="Formato ${r.letra}"`:' aria-hidden="true"'}>${r.letra||'?'}</span><span><b>${esc(r.a.p.nome)}</b>${r.a.p.objetivo?`<span class="mut">${esc(r.a.p.objetivo)}</span>`:''}${r.av[0]?`<span class="av">${r.av[0]}${r.av.length>1?` e mais ${r.av.length-1}`:''}</span>`:''}</span><span class="f">${r.a.man?'':`<b class="n">${r.t.mes}</b>dias em<br>4 semanas`}</span></button></li>`).join('');
  $('pan').classList.toggle('dois',!!ab);if(ab)ficha((demo||real)[ab]);else $('fi').innerHTML=''}
 $('al').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;ab=b.dataset.i;$('msg').textContent='';tela();scrollTo(0,0);$('nm').focus({preventScroll:true})};
-$('vt').onclick=()=>location.href='./';
+$('vt').onclick=()=>{try{sessionStorage.setItem('treinar',1)}catch{}location.href='./'};
 const pede=()=>$('arq').click();$('im1').onclick=$('im2').onclick=pede;
 new MutationObserver(()=>{if($('msg').textContent)$('msg').scrollIntoView({block:'nearest'})}).observe($('msg'),{childList:true});
 const real1=()=>{if(demo){demo=null;ab=null;if(location.hash)history.replaceState(null,'',location.pathname);window.agenda?.muda()}};

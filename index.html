@@ -4,7 +4,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Meu treino">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#17181a">
 <meta name="robots" content="noindex"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" href="icone-192.png">
-<script>try{if(!localStorage.getItem('meu-treino-entrada'))location.replace('entrada.html')}catch{}</script>
+<script>try{if(!localStorage.getItem('meu-treino-entrada'))location.replace('entrada.html');else if(localStorage.getItem('meu-treino-papel')==='"personal"'&&!sessionStorage.getItem('treinar'))location.replace('personal.html')}catch{}</script>
 <style>
 .blk{margin:6px 0 14px;padding:10px 14px;background:var(--soft);border-radius:10px}.blk b{display:block;font:700 24px/1.1 "Barlow Condensed","Arial Narrow",sans-serif}.blk span{font-size:15px}
 @font-face{font-family:'Barlow';font-weight:400;font-display:swap;src:url(fontes/barlow-latin-400-normal.woff2) format('woff2')}

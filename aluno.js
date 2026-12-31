@@ -2,6 +2,7 @@
 // Avisos que o aluno manda usam tipo "falta"; o campo rp diz qual é: vazio = não vou, "pedido" = sugere reposição, "ferias" = período (dia até de).
 {
 const N=nuvem,{esc,br,dt,iso,hoje}=analise,$=i=>document.getElementById(i),C=$('c'),SD=['dom','seg','ter','qua','qui','sex','sáb'],dl=d=>SD[dt(d).getDay()]+', '+br(d).replace('.',''),mais=(d,n)=>{const x=dt(d);x.setDate(x.getDate()+n);return iso(x)},rs=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),DIA=/^\d{4}-\d\d-\d\d$/,HR=/^\d\d:\d\d$/;
+try{sessionStorage.setItem('treinar',1)}catch{}
 const DEMO=location.hash==='#demo',cod=/^#v=([a-f0-9]{24,64})$/.exec(location.hash)?.[1],qd=new URLSearchParams(location.search).get('d');if(cod)N.guarda('meu-treino-convite',cod);if(!DEMO)history.replaceState(null,'',location.pathname);
 let F=null,U=null,V=[],VI={},AV=[],sols=[],msg='',pend=DEMO?null:N.pega('meu-treino-convite'),conv=null,sel=DIA.test(qd)?qd:hoje(),mes=sel.slice(0,7),mem={};const larga=()=>{for(const s of sols)s();sols=[];V=[];VI={};AV=[]},diz=t=>{msg=t;pinta(1);$('m')?.scrollIntoView({block:'nearest'})},tenta=async(f,ok)=>{try{await f();if(ok)diz(navigator.onLine?ok:'Sem internet agora. Ficou guardado e será enviado quando a conexão voltar.')}catch(e){diz(N.erro(e))}};
 const opc=()=>DEMO?mem:N.pega(N.FL)||{},poeOpc=o=>{if(DEMO)mem={...mem,...o};else N.guarda(N.FL,{...opc(),uid:U.uid,...o})},envia=()=>DEMO?Promise.resolve():N.envia(U.uid);
