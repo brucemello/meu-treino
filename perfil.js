@@ -33,7 +33,8 @@ const h1=document.querySelector('h1');h1.insertAdjacentHTML('afterend','<button 
 const op=(v,l)=>l.map(x=>`<option${x===v?' selected':''}>${x}</option>`).join('');
 document.body.insertAdjacentHTML('beforeend',`<dialog id="perfil" aria-labelledby="pft"><div>
 <header class="row sp"><h2 id="pft">Perfil</h2><button id="pff">Fechar</button></header>
-<p class="mut" style="margin-top:12px">Tudo aqui fica só neste celular. O relatório também é lido nele, sem ser enviado para lugar nenhum.</p>
+<p class="mut" style="margin-top:12px">Seus dados e medidas ficam só neste celular, a não ser que você ligue a cópia na conta. O relatório também é lido aqui, sem ser enviado.</p>
+${window.nuvem?.on?'<section id="psec"><h3>Aulas com personal</h3><div id="pau"></div><p id="pam" role="status" style="margin-top:10px"></p></section>':''}
 <section><h3>Seus dados</h3><div class="pg">
 <label class="t" for="p-nome">Nome<input id="p-nome" data-p="nome" maxlength="60" autocomplete="off"></label>
 <label for="p-nasc">Nascimento<input type="date" id="p-nasc" data-p="nasc"></label>
@@ -56,6 +57,18 @@ document.body.insertAdjacentHTML('beforeend',`<dialog id="perfil" aria-labelledb
 ${window.nuvem?.on?'<p style="margin-top:12px">Seu personal usa o app? <a href="aluno.html" style="color:inherit;font-weight:600">Abra Minhas aulas</a> para ver horários, responder reposições e mostrar sua evolução sempre atualizada.</p>':''}<div class="row"><button class="pri" id="pen">Enviar para o personal</button><button id="pco">Copiar código</button></div><p id="pes" role="status" style="margin-top:10px"></p>
 <p class="mut" style="margin-top:10px">O PDF leva nome, idade, sexo, altura, objetivo, medições e treinos. Só recebe quem você escolher. É personal? <a href="personal.html" style="color:inherit;font-weight:600">Abra o painel do personal</a>.</p></section>
 </div></dialog>`);
+// ligação com o personal: digita o código aqui, aceita aqui, e as aulas abrem em seguida
+if(window.nuvem?.on){const N=nuvem,X=$('pau'),fala=t=>$('pam').textContent=t||'',vai=()=>location.href='aluno.html';let id=null,F=null,U=null;
+const mostra=()=>{const A=N.pega('meu-treino-aulas'),h=hoje(),e=A?.l?.find(e=>e.d>=h&&!e.c&&!e.st);fala();
+ X.innerHTML=A?`<p>${e?`Próxima aula: <b>${br(e.d)}, às ${esc(e.h)}</b>, com ${esc(e.p)}.`:'Você está ligado ao seu personal.'}</p><div class="row"><button type="button" class="pri" data-c="abre">Abrir Minhas aulas</button></div>`:`<form id="pcf" style="display:block"><p>Tem aula com personal? Digite o código que ele mandou para ver seus horários aqui no app.</p><label for="pcod" style="margin-top:12px">Código do convite<input id="pcod" placeholder="ABCD-2345" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" style="font-size:22px;font-weight:600;letter-spacing:.06em;text-transform:uppercase"></label><div class="row"><button class="pri">Usar código</button></div></form>`};
+X.oninput=e=>{fala();N.hifen(e.target)};
+X.onsubmit=async e=>{e.preventDefault();const b=X.querySelector('.pri'),c=await N.leConvite($('pcod').value);if(!c)return fala(N.CODX);b.disabled=true;fala('Procurando…');
+ // sem conta, o código fica guardado e a tela de criar conta abre
+ const conta=()=>{N.guarda('meu-treino-convite',c);vai()};if(!N.pega(N.FL)?.uid)return conta();
+ try{F=await N.liga();U=await new Promise(r=>F.sessao(r));if(!U)return conta();const v=await F.le('vinculos/'+c);if(v?.personal===U.uid)fala('Esse convite foi criado nesta mesma conta. O aluno precisa ter outra conta, com outro e-mail.');else if(v&&v.aluno===U.uid)return vai();else if(!v||v.aluno)fala('Esse código não existe ou já foi usado. Confira com o personal.');
+ else{id=c;fala();X.innerHTML=`<p><b>${esc(v.nomePersonal||'Seu personal')} convidou você.</b></p><p style="margin-top:4px">Você vai ver suas aulas, cancelar, repor e acompanhar a mensalidade. Ele não vê seus treinos nem medidas, a não ser que você ligue essa opção.</p><div class="row"><button type="button" class="pri" data-c="aceita">Aceitar convite</button><button type="button" data-c="volta">Agora não</button></div>`;X.querySelector('.pri').focus();return}}catch(e){fala(navigator.onLine?N.erro(e):'Sem internet agora. Tente de novo quando a conexão voltar.')}b.disabled=false};
+X.onclick=async e=>{const b=e.target.closest('[data-c]'),c=b?.dataset.c;if(c==='abre')vai();if(c==='volta')mostra();if(c==='aceita'){b.disabled=true;try{await F.muda('vinculos/'+id,{aluno:U.uid,em:N.agora()});N.guarda('meu-treino-convite',null);vai()}catch(x){fala(N.erro(x));b.disabled=false}}};
+$('pfb').addEventListener('click',mostra)}
 const av=t=>{$('pav').textContent=t||''};
 function campos(){for(const e of document.querySelectorAll('[data-p]')){const v=D.p[e.dataset.p];e.value=v==null?'':e.dataset.p==='altura'?nf(v):v}}
 function resumo(){const ult=k=>serie(k).at(-1),pe=ult('peso'),al=D.p.altura,im=pe&&al?pe.v/(al/100)**2:null,id=idade(),c=[];
