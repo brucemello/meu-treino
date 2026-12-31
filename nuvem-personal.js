@@ -1,6 +1,6 @@
 // Conta do personal: agenda sincronizada, alunos ligados, convites e avisos.
 if(nuvem.on){
-const N=nuvem,{esc,br}=analise,$=i=>document.getElementById(i),CH='meu-treino-agenda-nuvem';let F=null,U=null,VS={},AV=[],sols=[],est='',confl=null,tp=null,indo=false;
+const N=nuvem,{esc,br}=analise,$=i=>document.getElementById(i),CH='meu-treino-agenda-nuvem';let pr='',F=null,U=null,VS={},AV=[],sols=[],est='',confl=null,tp=null,indo=false;
 const M=()=>N.pega(CH)||{},poeM=o=>N.guarda(CH,{...M(),...o}),pinta=()=>agenda.pinta(),limpaS=()=>{for(const s of sols)s();sols=[];VS={};AV=[]},no=e=>{est=N.erro(e);pinta()};
 const junta=()=>JSON.stringify({agenda:agenda.real()}),vazia=()=>!Object.keys(agenda.real().al).length;
 // aplica o que veio da nuvem sem marcar como mudança local
@@ -10,14 +10,14 @@ const sit=()=>est||(M().sujo?'Salvando na conta…':'Tudo salvo na conta.');
 // o que cada aluno ligado pode ver; só grava quando muda
 async function publica(){if(!U||confl)return;const nm=agenda.real().cfg.nome.trim().slice(0,60);if(nm)for(const v of Object.values(VS))if(v.nomePersonal!==nm){v.nomePersonal=nm;F.muda('vinculos/'+v.id,{nomePersonal:nm}).catch(()=>{})}const h={...M().pub};let mudou=false;for(const[i,a]of Object.entries(agenda.real().al)){if(!a.vin||!VS[a.vin])continue;const j=JSON.stringify(agenda.vista(i));if(h[a.vin]===j)continue;try{await F.poe('vistas/'+a.vin,{json:j,em:N.agora()});h[a.vin]=j;mudou=true}catch(e){return no(e)}}if(mudou)poeM({pub:h})}
 async function entrou(){const fl=N.pega(N.FL);if(fl?.uid!==U.uid)N.guarda(N.FL,{uid:U.uid});N.dono(U.uid);const m=M();if(m.uid!==U.uid)N.guarda(CH,{uid:U.uid,rev:0,sujo:!vazia()});let d;try{d=await F.le('agendas/'+U.uid)}catch(e){no(e);addEventListener('online',()=>{if(U){limpaS();entrou()}},{once:true});return}
- if(!d){if(!vazia())poeM({rev:0,sujo:true})}else if(vazia()||(!M().sujo&&M().rev<=d.rev))aplica(d);else if(d.rev!==M().rev||m.uid!==U.uid)confl=d;
+ pr=U.uid;if(!d){if(!vazia())poeM({rev:0,sujo:true})}else if(vazia()||(!M().sujo&&M().rev<=d.rev))aplica(d);else if(d.rev!==M().rev||m.uid!==U.uid)confl=d;
  sols.push(F.ouve('agendas/'+U.uid,(x,cache)=>{if(x&&!cache&&!confl&&x.rev>(M().rev||0)&&!indo){if(M().sujo){confl=x;pinta()}else aplica(x)}},no),F.ouveLista('vinculos','personal',U.uid,(l,cache)=>{if(cache&&!l.length)return;VS=Object.fromEntries(l.map(v=>[v.id,v]));
    // aluno que se desligou: solta a ligação local
    if(!cache)for(const a of Object.values(agenda.real().al))if(a.vin&&a.vinOk&&!VS[a.vin])agenda.solta(a.vin);for(const v of l)if(v.aluno)agenda.ligado(v.id);publica();pinta()},no),
   F.ouveLista('avisos','personal',U.uid,(l,cache)=>{AV=l;if(!cache)for(const a of l)if(a.tipo==='convite'&&(a.st==='aceita'||a.st==='recusada')){agenda.resposta(a.rp,a.st==='aceita');F.muda('avisos/'+a.id,{st:'visto',em:N.agora()}).catch(()=>{})}pinta()},no),
   F.ouveLista('evolucoes','personal',U.uid,l=>{for(const e of l)try{const p=painel.recebeNuvem(JSON.parse(e.json));if(p)agenda.evolucao(e.id,p)}catch{}pinta()},no));sobe();pinta()}
 addEventListener('online',sobe);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sobe()});
-window.nuvemP={mudou(){if(!U)return;poeM({sujo:true});clearTimeout(tp);tp=setTimeout(sobe,1500)},ligado:a=>!!(U&&a.vin&&VS[a.vin]?.aluno),pode:()=>!!U,
+window.nuvemP={mudou(){if(!U)return;poeM({sujo:true});clearTimeout(tp);tp=setTimeout(sobe,1500)},pronto:()=>!!U&&pr===U.uid,ligado:a=>!!(U&&a.vin&&VS[a.vin]?.aluno),pode:()=>!!U,
  // topo da agenda: conflito e avisos de falta
  topo(){if(!U)return'';let h='';if(confl)h+=`<div class="nvx"><b>A agenda da conta está diferente da deste celular.</b><p>A da conta foi salva em ${br(analise.iso(new Date(confl.em)),1)}. Escolha qual vale; a outra é substituída.</p><div class="row"><button class="pri" data-a="nvC">Usar a da conta</button><button data-a="nvL">Usar a deste celular</button></div></div>`;
   const nv=AV.filter(a=>a.tipo==='falta'&&a.st==='novo'),bt=(m,i,t,c='')=>`<button${c} data-a="nvR" data-m="${m}" data-i="${esc(i)}">${t}</button>`,P=' class="pri"',D=agenda.dia;
