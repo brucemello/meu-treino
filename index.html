@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" href="icone-192.png">
 <script>try{if(!localStorage.getItem('meu-treino-entrada'))location.replace('entrada.html')}catch{}</script>
 <style>
+.blk{margin:6px 0 14px;padding:10px 14px;background:var(--soft);border-radius:10px}.blk b{display:block;font:700 24px/1.1 "Barlow Condensed","Arial Narrow",sans-serif}.blk span{font-size:15px}
 @font-face{font-family:'Barlow';font-weight:400;font-display:swap;src:url(fontes/barlow-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Barlow';font-weight:500;font-display:swap;src:url(fontes/barlow-latin-500-normal.woff2) format('woff2')}
 @font-face{font-family:'Barlow';font-weight:600;font-display:swap;src:url(fontes/barlow-latin-600-normal.woff2) format('woff2')}
@@ -251,9 +252,21 @@ funcional|Abdômen|Abdominal bicicleta||Deitado, pernas no ar e mãos atrás da 
 funcional|Abdômen|Elevação de pernas||Deitado no banco ou no chão, pernas esticadas.|Suba as pernas e desça devagar, sem descolar a lombar.
 funcional|Abdômen|Abdominal na bola||Apoie a lombar na bola e os pés no chão.|Suba os ombros usando o abdômen e desça devagar.
 funcional|Abdômen|Rolamento com barra||De joelhos, segure a barra no chão à sua frente.|Role para a frente com o abdômen firme, até onde a lombar não ceder, e volte.
-funcional|Abdômen|Inclinação lateral||Em pé, um halter em uma das mãos.|Incline o tronco para o lado do peso e volte. As repetições são por lado.`.split('\n').map(l=>{const[g,f,n,t,...p]=l.split('|');return{g,f,n,t:!!t,p}});
+funcional|Abdômen|Inclinação lateral||Em pé, um halter em uma das mãos.|Incline o tronco para o lado do peso e volte. As repetições são por lado.
+funcional|Mobilidade|Mobilidade de quadril||Sentado no chão, mãos apoiadas atrás e pés mais abertos que o quadril.|Deixe os dois joelhos caírem para um lado, devagar, sem forçar.|Volte ao centro e vá para o outro lado. As repetições são por lado.
+funcional|Mobilidade|Mobilidade de tornozelo||Um joelho no chão e o outro pé apoiado inteiro à frente.|Leve o joelho da frente adiante, passando da ponta do pé, sem tirar o calcanhar do chão.|Volte e repita. Depois troque de lado.
+inferior|Coxa|Agachamento livre||Sem peso, pés na largura dos ombros e abdômen firme.|Desça levando o quadril para trás e os braços à frente.|Suba empurrando o chão, com os calcanhares apoiados.
+inferior|Coxa|Subida no caixote com halteres||Um halter em cada mão e o pé inteiro no caixote.|Suba usando a força da perna de cima, sem impulso da perna de baixo.|Desça devagar. Termine um lado e troque.
+inferior|Glúteo e panturrilha|Elevação de quadril unilateral||Deitado de costas, um pé no chão e a outra perna esticada no ar.|Empurre o chão com o calcanhar e suba o quadril até alinhar com o tronco.|Segure um instante e desça devagar. As repetições são por lado.
+superior|Ombro|Remada alta com barra W||Em pé, segure a barra W nas partes inclinadas, à frente das coxas.|Puxe rente ao corpo até a altura do peito, com os cotovelos para cima.|Desça devagar. Pare se o ombro incomodar.
+inferior|Coxa|Afundo pliométrico||Comece em afundo, com o tronco reto.|Salte e troque as pernas no ar.|Amorteça a queda dobrando os joelhos e emende o próximo salto.
+funcional|Dinâmico|Elevação de quadril com toque nos pés||Mãos no chão atrás do corpo, pés apoiados e quadril alto.|Chute uma perna para cima e toque o pé com a mão do lado contrário.|Volte com o quadril alto e troque de lado.
+funcional|Abdômen|Pallof press||De lado para a polia, segure o cabo com as duas mãos na frente do peito.|Estique os braços à frente sem deixar o cabo girar o seu tronco.|Volte devagar, com o abdômen contraído o tempo todo. Faça os dois lados.`.split('\n').map(l=>{const[g,f,n,t,...p]=l.split('|');return{g,f,n,t:!!t,p}});
 const acha=n=>EX.find(e=>e.n===n);
-const PR=[['Perna + braço + isometria',['Agachamento','Leg press','Mesa flexora','Rosca direta','Tríceps na corda','Rosca martelo','Tríceps francês','Prancha','Isometria de afundo']],
+const PR=[['Mobilidade + trabalho funcional',['Mobilidade de quadril','Mobilidade de tornozelo','Agachamento livre','Subida no caixote com halteres','Elevação de quadril unilateral','Remada alta com barra W','Afundo pliométrico','Elevação de quadril com toque nos pés','Panturrilha sentado','Pallof press'],
+ // blocos na ordem do treino: [título, descanso, [séries, repetições, observação]...]
+ [['Bloco 1','Alterne os três. Descanse 30 s no fim da volta.',[2,6,'de cada lado'],[2,8,'de cada lado'],[2,12,'']],['Bloco 2','Alterne os três. Descanse 90 s no fim da volta.',[3,12,'de cada lado'],[3,15,'de cada lado'],[3,10,'']],['Bloco 3','Alterne os dois. Descanse 90 s no fim da volta.',[4,12,'de cada lado'],[4,12,'12 a 15 de cada lado']],['Para fechar','Descanse 60 s entre as séries.',[3,20,''],[3,20,'carga pesada, abdômen contraído a série inteira']]]],
+['Perna + braço + isometria',['Agachamento','Leg press','Mesa flexora','Rosca direta','Tríceps na corda','Rosca martelo','Tríceps francês','Prancha','Isometria de afundo']],
 ['Braço + isometria',['Rosca direta','Tríceps na corda','Rosca martelo','Tríceps francês','Prancha','Isometria de afundo','Prancha lateral']],
 ['Braço + funcional',['Rosca alternada','Tríceps testa','Rosca concentrada','Tríceps no banco','Burpee','Kettlebell swing','Escalador']],
 ['Pernas + isometria',['Agachamento','Leg press','Mesa flexora','Panturrilha','Cadeira na parede','Ponte isométrica','Prancha']],
@@ -292,9 +305,9 @@ function assina(){off?.();off=null;itens.clear();if(!col){desenha();return}
 async function ultimo(nome){const loc=[...itens.keys()].map(val);let v=loc;
  if(col)try{const s=await Promise.race([col.where('nome','==',nome).get(),new Promise((_,r)=>setTimeout(r,1500))]);v=loc.concat(s.docs.map(d=>d.data()))}catch{}
  return v.filter(x=>x.nome===nome).sort((a,b)=>a.dia<b.dia?1:-1)[0]}
-async function poe(nome,dia=sel,junto){const b=acha(nome),grupo=b?.g||gru;if(doDia(dia).some(x=>x.nome===nome))return junto||toast(nome+' já está neste dia');
+async function poe(nome,dia=sel,junto,pre){const b=acha(nome),grupo=b?.g||gru;if(doDia(dia).some(x=>x.nome===nome))return junto||toast(nome+' já está neste dia');
  const u=await ultimo(nome),t=!!b?.t;if(doDia(dia).some(x=>x.nome===nome))return;
- cria(crypto.randomUUID(),{dia,mes:dia.slice(0,7),grupo,nome,series:u?.series??3,reps:u?u.reps??null:t?null:12,carga:u?.carga??null,tempo:u?u.tempo??null:t?30:null,un:u?.un||(t?'s':'min'),feito:false,ord:ordem=Math.max(ordem+1,Date.now())}).catch(()=>{})}
+ cria(crypto.randomUUID(),{dia,mes:dia.slice(0,7),grupo,nome,series:u?.series??3,reps:u?u.reps??null:t?null:12,carga:u?.carga??null,tempo:u?u.tempo??null:t?30:null,un:u?.un||(t?'s':'min'),feito:false,ord:ordem=Math.max(ordem+1,Date.now()),...pre}).catch(()=>{})}
 // A foto fica só no aparelho: o cartão é desenhado aqui e nada é enviado.
 let foto=null,cartao=null,salva=null,vez=0;
 const num=v=>String(v).replace('.',','),feitos=()=>doDia(sel).filter(e=>e.feito);
@@ -368,7 +381,7 @@ $('ef').onsubmit=e=>{e.preventDefault();const er=[],o={},L={h:['Horas',0,23],m:[
  if(eid&&itens.has(eid)){muda(eid,d);$('esp').close();return}
  cria(crypto.randomUUID(),{dia:sel,mes:sel.slice(0,7),grupo:'esporte',series:null,reps:null,carga:null,un:'min',feito:true,ord:ordem=Math.max(ordem+1,Date.now()),...d}).then(()=>{$('esp').close();$('post').scrollIntoView({block:'start'})},()=>{$('eer').textContent='Não consegui salvar. O espaço do aparelho pode ter acabado.'})};
 function linha(id){const li=document.createElement('li');li.className='ex';
- li.innerHTML=`<div class="top"><button class="ck"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M4 11.5l5 5 9-11"/></svg></button><div><h3></h3><span class="mut"></span></div><button class="del"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2"><path d="M4 4l12 12M16 4L4 16"/></svg></button></div><div class="f">${[['series','Séries'],['reps','Repet.'],['carga','Carga kg']].map(([k,n])=>`<label>${n}<input id="${k}-${id}" data-k="${k}" inputmode="decimal" maxlength="6" autocomplete="off"></label>`).join('')}<div class="tp"><label>Tempo<input id="tempo-${id}" data-k="tempo" inputmode="decimal" maxlength="6" autocomplete="off"></label><label>Unidade<select id="un-${id}"><option value="s">seg</option><option value="min">min</option></select></label></div></div><button class="cf" aria-expanded="false">Como fazer</button><div class="como" hidden></div>`;
+ li.innerHTML=`<div class="blk" hidden><b></b><span></span></div><div class="top"><button class="ck"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M4 11.5l5 5 9-11"/></svg></button><div><h3></h3><span class="mut"></span></div><button class="del"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2"><path d="M4 4l12 12M16 4L4 16"/></svg></button></div><div class="f">${[['series','Séries'],['reps','Repet.'],['carga','Carga kg']].map(([k,n])=>`<label>${n}<input id="${k}-${id}" data-k="${k}" inputmode="decimal" maxlength="6" autocomplete="off"></label>`).join('')}<div class="tp"><label>Tempo<input id="tempo-${id}" data-k="tempo" inputmode="decimal" maxlength="6" autocomplete="off"></label><label>Unidade<select id="un-${id}"><option value="s">seg</option><option value="min">min</option></select></label></div></div><button class="cf" aria-expanded="false">Como fazer</button><div class="como" hidden></div>`;
  const cf=li.querySelector('.cf'),cm=li.querySelector('.como');cf.onclick=()=>{const n=val(id).nome,p=acha(n)?.p;cm.innerHTML=mexe(n)+(p?`<ol>${p.map(x=>`<li>${x}</li>`).join('')}</ol>`:'')+'<a target="_blank" rel="noopener">Ver vídeos no YouTube</a>';cm.lastChild.href='https://www.youtube.com/results?search_query='+encodeURIComponent('como fazer '+n+' execução correta');cm.hidden=!cm.hidden;cf.setAttribute('aria-expanded',!cm.hidden)};
  li.querySelector('.ck').onclick=()=>muda(id,{feito:!val(id).feito});
  li.querySelector('.del').onclick=()=>apaga(id);
@@ -400,7 +413,8 @@ function desenha(){
  x.forEach((e,i)=>{let li=linhas.get(e.id);if(!li){li=(e.grupo==='esporte'?linhaEsp:linha)(e.id);linhas.set(e.id,li)}
   if($('lista').children[i]!==li)$('lista').insertBefore(li,$('lista').children[i]||null);
   li.style.setProperty('--c',`var(--${e.grupo})`);li.style.setProperty('--t',G[e.grupo].t);
-  li.querySelector('h3').textContent=e.nome;li.querySelector('.mut').textContent=G[e.grupo].n+(e.feito?', feito':'');
+  li.querySelector('h3').textContent=e.nome;li.querySelector('.mut').textContent=G[e.grupo].n+(e.feito?', feito':'')+(e.nota?'. '+cap(e.nota):'');
+  const k=li.querySelector('.blk');k.hidden=!e.bloco||x[i-1]?.bloco===e.bloco;k.firstChild.textContent=e.bloco||'';k.lastChild.textContent=e.desc||'';
   const c=li.querySelector('.ck');c.setAttribute('aria-pressed',!!e.feito);c.setAttribute('aria-label','Feito: '+e.nome);li.querySelector('.del').setAttribute('aria-label','Remover '+e.nome);
   for(const q of li.querySelectorAll('input'))if(q!==document.activeElement){const v=e[q.dataset.k]==null?'':String(e[q.dataset.k]).replace('.',',');if(q.value!==v)q.value=v}
   if(e.grupo==='esporte')li.querySelector('.em p').textContent=[dose(e),e.fcx?'máximo '+e.fcx+' bpm':'',e.kcal&&e.kcalt?'total '+e.kcalt+' kcal':''].filter(Boolean).join(', ')||'Sem dados do relógio';else li.querySelector('select').value=e.un==='s'?'s':'min'})}
@@ -408,7 +422,7 @@ const slug=n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().re
 const mexe=n=>acha(n)?movimento(slug(n),n):'';
 const figura=n=>acha(n)?`<img class="fg" src="exercicios/${slug(n)}.webp" width="480" height="240" loading="lazy" alt="">`:'';
 // Catálogo com imagens: escolhe vários e coloca todos de uma vez no dia.
-const FO=['Peito','Costas','Ombro','Braço','Coxa','Glúteo e panturrilha','Abdômen','Isometria','Dinâmico'],esc=new Set();let cgr='',cfo='',cqt='';
+const FO=['Peito','Costas','Ombro','Braço','Coxa','Glúteo e panturrilha','Abdômen','Isometria','Dinâmico','Mobilidade'],esc=new Set();let cgr='',cfo='',cqt='';
 const limpo=t=>slug(t).replace(/-/g,' ').trim();
 function lista(){const q=limpo(cqt),ja=new Set(doDia(sel).map(e=>e.nome));
  $('cg').innerHTML=[['','Todos'],...KA.map(g=>[g,G[g].s])].map(([g,n])=>`<button data-g="${g}" aria-pressed="${g===cgr}">${n}</button>`).join('');
@@ -440,7 +454,7 @@ let carregando=!!window.claude?.use;
 $('gr').innerHTML=KA.map(g=>`<button data-g="${g}" style="--c:var(--${g});--t:${G[g].t}">${G[g].n}</button>`).join('');
 $('gr').onclick=e=>{const b=e.target.closest('button');if(b)abre(b.dataset.g)};
 $('pr').innerHTML=PR.map(([n,e],i)=>`<button data-i="${i}">${n}<span>${e.length} exercícios</span></button>`).join('');
-$('pr').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const d=sel,[n,l]=PR[b.dataset.i];for(const x of l)await poe(x,d,true);toast(n+' colocado no dia')};
+$('pr').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const d=sel,[n,l,bl]=PR[b.dataset.i],ps=(bl||[]).flatMap(([t,q,...e])=>e.map(([series,reps,nota])=>({series,reps,bloco:t,desc:q,nota})));for(const[i,x]of l.entries())await poe(x,d,true,ps[i]);toast(n+' colocado no dia')};
 $('cal').onclick=e=>{const b=e.target.closest('[data-d]');if(b)vai(b.dataset.d)};
 $('ant').onclick=()=>passo(-1);$('prox').onclick=()=>passo(1);$('hj').onclick=()=>vai(iso(new Date()));
 $('todos').onclick=()=>{const x=doDia(sel),v=!x.every(e=>e.feito);for(const e of x)if(!!e.feito!==v)muda(e.id,{feito:v})};

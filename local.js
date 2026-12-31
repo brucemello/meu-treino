@@ -18,7 +18,7 @@ window.copia={
   // também recupera pelo arquivo ou PDF de "Enviar para o personal"; pula o que já está neste celular
   if(j?.app==='meu-treino-aluno'){const tem=new Set([...mapa.values()].map(d=>[d.dia,d.grupo,d.nome].join('|'))),o={};(Array.isArray(j.itens)?j.itens:[]).forEach((d,i)=>{if(!tem.has([d?.dia,d?.grupo,d?.nome].join('|')))o['rec-'+d?.dia+'-'+i]={...d,un:'min',ord:i}});j={app:'meu-treino',itens:o,perfil:{p:j.p,m:j.m}}}
   if(j?.app!=='meu-treino'||typeof j.itens!=='object')throw 0;let n=0;
-  for(const[id,d]of Object.entries(j.itens)){if(!d||!/^\d{4}-\d\d-\d\d$/.test(d.dia)||typeof d.nome!=='string'||!['superior','inferior','funcional','esporte'].includes(d.grupo))continue;const x={dia:d.dia,mes:d.dia.slice(0,7),grupo:d.grupo,nome:d.nome.slice(0,60),un:d.un==='s'?'s':'min',feito:!!d.feito,ord:+d.ord||0};for(const k of['series','reps','carga','tempo',...(d.grupo==='esporte'?['kcal','kcalt','fcm','fcx','dist']:[])])x[k]=typeof d[k]==='number'?d[k]:null;mapa.set(id,{...x,_t:Date.now()});n++}
+  for(const[id,d]of Object.entries(j.itens)){if(!d||!/^\d{4}-\d\d-\d\d$/.test(d.dia)||typeof d.nome!=='string'||!['superior','inferior','funcional','esporte'].includes(d.grupo))continue;const x={dia:d.dia,mes:d.dia.slice(0,7),grupo:d.grupo,nome:d.nome.slice(0,60),un:d.un==='s'?'s':'min',feito:!!d.feito,ord:+d.ord||0};for(const k of['series','reps','carga','tempo',...(d.grupo==='esporte'?['kcal','kcalt','fcm','fcx','dist']:[])])x[k]=typeof d[k]==='number'?d[k]:null;for(const[k,n]of[['bloco',40],['desc',120],['nota',120]])if(typeof d[k]==='string'&&d[k])x[k]=d[k].slice(0,n);mapa.set(id,{...x,_t:Date.now()});n++}
   grava();avisa();window.perfil?.restaura(j.perfil);return{n,p:!!j.perfil}}};
 navigator.storage?.persist?.();
 }

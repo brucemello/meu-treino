@@ -1,7 +1,7 @@
 // Posições de cada exercício. Medidas em metros: y para cima, z para a frente do boneco, x para fora do corpo (vale para os dois lados).
 // p quadril, t inclinação do tronco (0 em pé, 90 de bruços, -90 de costas), c curva da coluna, tl inclinação lateral, tw giro dos ombros.
 // Braços: m mão + o lado do cotovelo, ou A [frente, abertura, dobra]. Pernas: f tornozelo + j lado do joelho, ou L [frente, abertura, dobra]. d/e no fim = só um lado.
-import{V,ferro,claro,preto,barra,halteres,halter,kettlebell,cabo,cordaTri,torre,banco,assento,banqueta,em,tubo,preso,rolo,placa,esfera,corda,liga,haste}from'./corpo.js';
+import{V,ferro,claro,preto,barra,barraW,halteres,halter,kettlebell,cabo,cordaTri,torre,banco,assento,banqueta,em,tubo,preso,rolo,placa,esfera,corda,liga,haste}from'./corpo.js';
 const pe={p:[0,.905,0],f:[.11,.06,0]},SE=[0,.55,0],sen={p:SE,f:[.17,.06,.42],j:[.25,1,.6]},sup={p:[0,.55,.1],t:-90,f:[.27,.06,.44],j:[.35,1,.5]};
 const PT={fp:[0,-1,.35],fn:[0,.35,1],j:[0,-1,0],cab:-18};
 // corpo reto apoiado nas pontas dos pés, com o ombro na altura y
@@ -113,4 +113,13 @@ export const EX={
 'abdominal-na-bola':{at:['abdomen'],az:62,ob:[esfera(.29,0,.29,-.06)],k:[{p:[0,.63,.2],t:-86,c:-12,f:[.17,.06,.6],j:[.15,1,.6],...NU},{c:42}]},
 'rolamento-com-barra':{at:['abdomen'],ap:['costas'],az:62,ob:[barra(.8,[.19])],k:[{p:[0,.47,-.1],t:56,c:12,f:[.1,.08,-.41],j:[0,-1,1],ts:155,m:[.2,.2,.4],o:[.3,0,-1]},{p:[0,.33,.31],t:80,c:0,cab:-10,m:[.2,.2,1.28]}]},
 'inclinacao-lateral':{at:['obliquo'],az:14,ob:[halteres('n','d')],k:[{...pe,tl:-6,Ad:[0,6,4],mte:[.17,.06,.05],ote:[1,0,-.4]},{tl:27,Ad:[0,-1,4]}]},
+'mobilidade-de-quadril':{at:['gluteo','adutor'],ap:['abdutor'],az:28,el:20,rit:[1.1,1.1,1.1,1.1],k:[{p:[0,.12,0],t:-20,cab:8,m:[.27,.045,-.32],o:[.4,.2,-1],f:[.3,.06,.4],j:[0,1,.35]},{jd:[1,.02,.25],je:[-1,.02,.3],fpd:[1,0,.6],fpe:[-.6,0,1],tw:-10},{},{je:[1,.02,.25],jd:[-1,.02,.3],fpe:[1,0,.6],fpd:[-.6,0,1],tw:10}]},
+'mobilidade-de-tornozelo':{at:['panturrilha'],ap:['quadriceps'],az:66,el:12,k:[{p:[0,.5,-.05],t:3,fd:[.1,.07,-.52],jd:[.03,-1,.2],fpd:[0,-.15,-1],fnd:[0,-1,.15],fe:[.1,.06,.34],je:[.04,1,1],md:[-.06,.56,.3],me:[.13,.56,.3],o:[.6,-.4,-1]},{p:[0,.44,.12],t:12,md:[-.06,.5,.44],me:[.13,.5,.44]}]},
+'agachamento-livre':{at:['quadriceps','gluteo'],ap:['posterior'],az:48,k:[{p:[0,.895,0],t:3,f:[.18,.06,0],j:[.3,0,1],A:[6,6,10]},{p:[0,.46,-.25],t:36,cab:-18,j:[.55,.2,1],A:[86,-2,8]}]},
+'subida-no-caixote-com-halteres':{at:['quadriceps','gluteo'],az:58,ob:[em(.6,.4,.42,0,.2,.45,claro),halteres('n')],rit:[.8,.7,.95],k:[{p:[0,.89,.04],t:8,fd:[.11,.46,.38],fe:[.11,.06,-.02],j:[.1,.3,1],A:[0,8,6]},{p:[0,1.12,.26],t:14,fe:[.11,.42,.02],A:[0,8,6]},{p:[0,1.3,.38],t:0,fe:[.11,.46,.38]}]},
+'elevacao-de-quadril-unilateral':{at:['gluteo'],ap:['posterior'],az:62,k:[{p:[0,.13,0],t:-90,fe:[.1,.06,.36],je:[.05,1,.3],Ld:[118,2,4],ts:100,m:[.3,.05,.1],o:[1,-.2,0]},{p:[0,.36,-.07],t:-121,cab:28,Ld:[122,2,4]}]},
+'remada-alta-com-barra-w':{at:['ombro','trapezio'],ap:['biceps'],az:26,ob:[barraW([.1])],k:[{...pe,m:[.14,.78,.13],o:[1,.3,-.2]},{m:[.14,1.2,.17],o:[1,.9,0]}]},
+'afundo-pliometrico':{at:['quadriceps','gluteo'],ap:['panturrilha'],az:55,rit:[.36,.36,.36,.36],para:[1,0,1,0],k:[{p:[0,.5,0],...passo,mt:[.03,.33,.24],ot:[1,-.7,.1]},{p:[0,1.03,0],fd:[.1,.25,.1],fe:[.1,.25,-.1],jd:[.05,.1,1],je:[.05,.1,1],fpd:[.1,-.7,.8],fnd:[0,.8,.7],fpe:[.1,-.7,.8],fne:[0,.8,.7]},{fd:passo.fe,fe:passo.fd,fpd:passo.fpe,fnd:passo.fne,fpe:[.25,0,1],fne:[0,1,0],jd:passo.je,je:passo.jd},{p:[0,1.03,0],fe:[.1,.25,.1],fd:[.1,.25,-.1],jd:[.05,.1,1],je:[.05,.1,1],fpd:[.1,-.7,.8],fnd:[0,.8,.7],fpe:[.1,-.7,.8],fne:[0,.8,.7]}]},
+'elevacao-de-quadril-com-toque-nos-pes':{at:['gluteo','abdomen'],ap:['triceps','ombro'],az:62,el:12,rit:[.75,.8,.75,.8],para:[0,1,0,1],k:[{p:[0,.42,.02],t:-62,cab:30,m:[.22,.045,-.42],o:[.3,.3,-1],f:[.13,.06,.48],j:[.08,1,.4]},{p:[0,.27,-.02],t:-30,cab:10,tw:-26,fe:[.02,1.0,.36],je:[.05,.4,-1],fpe:[0,.8,-.4],fne:[0,-.5,-.86],md:[-.02,.93,.31],od:[.6,-1,0]},{},{p:[0,.27,-.02],t:-30,cab:10,tw:26,fd:[.02,1.0,.36],jd:[.05,.4,-1],fpd:[0,.8,-.4],fnd:[0,-.5,-.86],me:[-.02,.93,.31],oe:[.6,-1,0]}]},
+'pallof-press':{at:['abdomen','obliquo'],ap:['ombro'],az:66,el:14,ob:[torre(-.95,.2,1.24,0,1.7),cabo([-.92,1.24,.2])],k:[{p:[0,.88,-.02],t:4,f:[.16,.06,0],j:[.2,0,1],m:[.025,1.2,.22],o:[1,-.7,-.2]},{m:[.025,1.2,.62]}]},
 };

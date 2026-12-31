@@ -71,6 +71,8 @@ export const em=(w,h,d,x,y,z,mat,rx=0)=>fixo(()=>{const m=caixa(w,h,d,mat);m.pos
 export const tubo=(a,b,r,mat)=>fixo(()=>haste(V(...a),V(...b),r,mat));
 export const junta=(...fs)=>b=>{const at=fs.map(f=>f(b)).filter(Boolean);if(at.length)return x=>at.forEach(f=>f(x))};
 export const barra=(l,rs=[],onde)=>b=>{const g=new T.Group;g.add(cilX(.014,l,ferro));for(const s of[-1,1])rs.forEach((r,i)=>{const d=cilX(r,.035,i?ferro:preto);d.position.x=s*(l/2-.1-i*.045);g.add(d)});b.g.add(g);b.barra=g;return b=>g.position.copy(onde?onde(b):b.bt||b.mm)};
+// barra W: as pontas retas e o meio em zigue-zague, onde ficam as mãos
+export const barraW=(rs=[.1])=>b=>{const g=new T.Group,P=[[-.55,0],[-.27,0],[-.17,.045],[-.07,0],[.07,0],[.17,.045],[.27,0],[.55,0]].map(([x,y])=>V(x,y-.02,0));for(let i=1;i<P.length;i++){g.add(haste(P[i-1],P[i],.013,ferro));const e=malha(new T.SphereGeometry(.0135,12,10),ferro);e.position.copy(P[i]);g.add(e)}for(const s of[-1,1])for(const r of rs){const d=cilX(r,.035,preto);d.position.set(s*.47,-.02,0);g.add(d)}b.g.add(g);return b=>g.position.copy(b.mm)};
 // halteres: eixo 'x' (palma para frente ou para trás), 'z' ou 'n' (neutra, na direção do corpo)
 export const halteres=(eixo='x',lados='de',r=.06)=>b=>{const hs=[...lados].map(k=>{const g=new T.Group;g.add(cilX(.014,.2,ferro));for(const s of[-1,1]){const d=cilX(r,.06,preto);d.position.x=s*.09;g.add(d)}b.g.add(g);return[k,g]});
  return b=>{for(const[k,g]of hs){g.position.copy(b['m'+k]);let v=eixo==='x'?V(1,0,0):eixo==='z'?V(0,0,1):V(1,0,0).cross(b['an'+k]);const a=b['an'+k];v.addScaledVector(a,-v.dot(a));if(v.lengthSq()<.01)v=V(0,0,1);g.quaternion.setFromUnitVectors(V(1,0,0),v.normalize())}}};
