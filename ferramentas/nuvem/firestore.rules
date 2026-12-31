@@ -23,7 +23,7 @@ service cloud.firestore {
         && request.resource.data.json is string && request.resource.data.json.size() < 900000;
     }
 
-    // ligação entre personal e aluno. O código é longo e vai no link do convite.
+    // ligação entre personal e aluno. O endereço sai do código do convite. A mesma conta pode ser os dois.
     match /vinculos/{id} {
       allow get: if entrou() && (resource == null || resource.data.personal == eu()
         || resource.data.aluno == eu() || resource.data.aluno == '');
@@ -35,7 +35,7 @@ service cloud.firestore {
       allow update: if entrou() && (
         (resource.data.personal == eu() && mudou(['nomePersonal', 'nomeAluno']))
         || (resource.data.aluno == '' && request.resource.data.aluno == eu()
-            && resource.data.personal != eu() && mudou(['aluno', 'em'])));
+            && mudou(['aluno', 'em'])));
       allow delete: if entrou() && (resource.data.personal == eu() || resource.data.aluno == eu());
     }
 
