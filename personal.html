@@ -30,7 +30,7 @@ button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border:1.5px so
 .ut{list-style:none;margin:0;padding:0}.ut li{border-top:1px solid var(--line);padding:10px 0}.ut b{display:block}
 @media(min-width:960px){#pan.dois{display:grid;grid-template-columns:380px minmax(0,1fr);gap:48px;align-items:start}#vol{display:none}}@media(max-width:959px){#pan.dois #li{display:none}#pan:not(.dois) #fi{display:none}}
 </style></head><body><main>
-<div class="row sp"><h1>Personal</h1><button id="vt">Voltar ao treino</button></div>
+<div class="row sp"><h1><img src="marca.svg" alt="" width="28" height="28" style="vertical-align:-3px;margin-right:9px">Personal</h1><button id="vt">Voltar ao treino</button></div>
 <div id="aviso" hidden><div class="row sp"><span><b>Demonstração.</b> Estes alunos e números são fictícios.</span><button id="sai">Sair da demonstração</button></div></div>
 <div id="t-evo">
 <label for="arq" hidden>Arquivos dos alunos</label><input type="file" id="arq" multiple tabindex="-1" aria-label="Arquivos dos alunos">
@@ -45,4 +45,4 @@ button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border:1.5px so
 <div id="pan" hidden><div id="li"><div id="num"></div><ul id="al"></ul><div class="row" style="margin-top:16px"><button id="im2">Importar arquivo</button><button class="meu">Usar meus dados</button><button class="cola">Colar código</button></div><p class="mut" style="margin-top:12px">Os dados ficam só neste aparelho. Guarde os arquivos recebidos como cópia.</p></div><div id="fi"></div></div>
 </div>
 </main><script src="nuvem-config.js"></script><script src="nuvem.js"></script><script src="analise.js"></script><script src="leitor.js"></script><script src="personal.js"></script><script src="qr.js"></script><script src="agenda.js"></script><script src="nuvem-personal.js"></script>
-<script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body></html>
+<script src="versao.js"></script><script src="atualiza.js"></script></body></html>

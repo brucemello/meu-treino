@@ -4,6 +4,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Meu treino">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#17181a">
 <meta name="robots" content="noindex"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" href="icone-192.png">
+<script>try{if(!localStorage.getItem('meu-treino-entrada'))location.replace('entrada.html')}catch{}</script>
 <style>
 @font-face{font-family:'Barlow';font-weight:400;font-display:swap;src:url(fontes/barlow-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Barlow';font-weight:500;font-display:swap;src:url(fontes/barlow-latin-500-normal.woff2) format('woff2')}
@@ -70,7 +71,7 @@ input,select{height:44px;width:100%;border:1.5px solid var(--line);border-radius
 #addb{flex:none}.f select{appearance:none;text-align:center;padding:0 4px}
 @media(max-width:480px){.f{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.9fr);gap:6px}}
 .tp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:4px}
-#nova{background:var(--ink);color:var(--bg);border-radius:8px;padding:10px 10px 10px 14px}#nova button{border-color:currentColor}#nova,#dica,#av{grid-column:1/-1}
+#dica,#av{grid-column:1/-1}
 #ebt{width:100%;margin-top:10px;border:2px solid var(--esporte)}
 #esp{width:min(560px,100%);max-width:none;max-height:100%;margin:auto;border:0;padding:0;background:var(--bg);color:var(--ink);border-radius:14px}#esp::backdrop{background:rgba(0,0,0,.5)}
 #esp form{display:block;margin:0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px))}#esp label{font-size:14px;color:var(--mut)}#esp label>*{color:var(--ink);margin-top:3px}
@@ -92,10 +93,9 @@ input,select{height:44px;width:100%;border:1.5px solid var(--line);border-radius
 </head><body>
 <main>
 <p id="dica" hidden>Para instalar no iPhone: abra no Safari, toque em Compartilhar e em Adicionar à Tela de Início.</p>
-<div id="nova" class="row sp" role="status" hidden><span>Tem versão nova do app.</span><button id="novab">Atualizar</button></div>
 <p id="av" role="status" hidden></p>
 <section aria-label="Calendário">
-<h1>Meu treino</h1>
+<h1><img src="marca.svg" alt="" width="30" height="30" style="vertical-align:-3px;margin-right:9px">Meu treino</h1>
 <div class="row sp" style="margin-top:14px"><h3 id="mes"></h3><div class="row"><button id="ant" aria-label="Mês anterior">‹</button><button id="hj">Hoje</button><button id="prox" aria-label="Próximo mês">›</button></div></div>
 <div id="cal"></div>
 <p class="mut" style="margin-top:10px">Anel fino: treino planejado. Anel médio: feito em parte. Anilha cheia: tudo feito.</p>
@@ -144,7 +144,9 @@ input,select{height:44px;width:100%;border:1.5px solid var(--line);border-radius
 <label for="e-dist">Distância (km)<input id="e-dist" inputmode="decimal" maxlength="6" autocomplete="off"></label></div>
 <p id="eer" role="alert" style="margin-top:10px"></p><div class="row" style="margin-top:12px"><button id="eok">Salvar</button></div></form></dialog>
 <div id="toast" role="status" hidden><span></span><button id="undo">Desfazer</button></div>
+<script src="versao.js"></script>
 <script src="local.js"></script>
+<script src="atualiza.js"></script>
 <script src="movimento.js"></script>
 <script src="analise.js"></script>
 <script src="relatorio.js" defer></script>

@@ -23,3 +23,5 @@ Painel do personal: `personal.html` lê os arquivos que o aluno gera em Perfil, 
 Agenda do personal (`agenda.js`): alunos, horários, reposições, mensalidades e cobrança com Pix copia e cola. Fica só no aparelho; há cópia de segurança em Alunos. `convite.html` é a página que o aluno abre para aceitar uma reposição: os dados do convite vão no próprio link, depois do `#`. O QR code usa `qr.js` (qrcode-generator, licença MIT).
 
 Conta e nuvem (Firebase, plano grátis): ligado por `nuvem-config.js`; com `firebase:null` o app volta a funcionar só no celular. `fogo.js` é a ponte com o Firebase, gerada de `ferramentas/nuvem/fogo-src.js` (`npx esbuild fogo-src.js --bundle --minify --outfile=fogo.js`). As regras do banco estão em `ferramentas/nuvem/firestore.rules`. `nuvem-personal.js` sincroniza a agenda e fala com os alunos; `aluno.html` é a área do aluno.
+
+Marca: `marca.svg`, três barras (peso, músculo e gordura) formando a letra D da análise corporal. Cores: amarelo `#f5b700`, vermelho `#ee4358`, azul `#4d8bf5`, fundo `#17181a`. `entrada.html` é a tela de entrada e login. `atualiza.js` cuida das versões em todas as páginas.
