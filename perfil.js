@@ -53,7 +53,7 @@ document.body.insertAdjacentHTML('beforeend',`<dialog id="perfil" aria-labelledb
 <p class="mut" style="margin-top:12px">Este perfil é um registro seu e não substitui avaliação médica. Para interpretar os resultados, fale com um médico, nutricionista ou educador físico.</p></section>
 <section><h3>Mostrar ao personal</h3><p>Gera um PDF com sua evolução dos últimos 6 meses para mandar no WhatsApp. O personal lê direto ou importa no painel dele.</p>
 <label for="pcs" style="display:flex;gap:10px;align-items:center;margin-top:12px;color:var(--ink);font-size:16px;min-height:44px"><input type="checkbox" id="pcs" style="width:22px;height:22px;min-height:0;flex:none;margin:0">Incluir pressão, lesões, condições de saúde, remédios e alergias</label>
-<div class="row"><button class="pri" id="pen">Enviar para o personal</button><button id="pco">Copiar código</button></div><p id="pes" role="status" style="margin-top:10px"></p>
+${window.nuvem?.on?'<p style="margin-top:12px">Seu personal usa o app? <a href="aluno.html" style="color:inherit;font-weight:600">Abra Minhas aulas</a> para ver horários, responder reposições e mostrar sua evolução sempre atualizada.</p>':''}<div class="row"><button class="pri" id="pen">Enviar para o personal</button><button id="pco">Copiar código</button></div><p id="pes" role="status" style="margin-top:10px"></p>
 <p class="mut" style="margin-top:10px">O PDF leva nome, idade, sexo, altura, objetivo, medições e treinos. Só recebe quem você escolher. É personal? <a href="personal.html" style="color:inherit;font-weight:600">Abra o painel do personal</a>.</p></section>
 </div></dialog>`);
 const av=t=>{$('pav').textContent=t||''};

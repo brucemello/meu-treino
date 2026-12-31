@@ -1,0 +1,78 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function eu() { return request.auth != null ? request.auth.uid : ''; }
+    function entrou() { return request.auth != null; }
+    function vinc(id) { return get(/databases/$(db)/documents/vinculos/$(id)).data; }
+    function doPar(id) { return entrou() && (vinc(id).personal == eu() || vinc(id).aluno == eu()); }
+    function mudou(campos) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(campos); }
+
+    // agenda completa do personal: só ele
+    match /agendas/{uid} {
+      allow get, delete: if entrou() && uid == eu();
+      allow create, update: if entrou() && uid == eu()
+        && request.resource.data.keys().hasOnly(['json', 'em', 'rev'])
+        && request.resource.data.json is string && request.resource.data.json.size() < 900000;
+    }
+
+    // cópia dos treinos do aluno: só ele
+    match /copias/{uid} {
+      allow get, delete: if entrou() && uid == eu();
+      allow create, update: if entrou() && uid == eu()
+        && request.resource.data.keys().hasOnly(['json', 'em'])
+        && request.resource.data.json is string && request.resource.data.json.size() < 900000;
+    }
+
+    // ligação entre personal e aluno. O código é longo e vai no link do convite.
+    match /vinculos/{id} {
+      allow get: if entrou() && (resource == null || resource.data.personal == eu()
+        || resource.data.aluno == eu() || resource.data.aluno == '');
+      allow list: if entrou() && (resource.data.personal == eu() || resource.data.aluno == eu());
+      allow create: if entrou() && id.size() >= 24
+        && request.resource.data.keys().hasOnly(['personal', 'aluno', 'nomePersonal', 'nomeAluno', 'em'])
+        && request.resource.data.personal == eu() && request.resource.data.aluno == ''
+        && request.resource.data.nomePersonal.size() <= 60 && request.resource.data.nomeAluno.size() <= 60;
+      allow update: if entrou() && (
+        (resource.data.personal == eu() && mudou(['nomePersonal', 'nomeAluno']))
+        || (resource.data.aluno == '' && request.resource.data.aluno == eu()
+            && resource.data.personal != eu() && mudou(['aluno', 'em'])));
+      allow delete: if entrou() && (resource.data.personal == eu() || resource.data.aluno == eu());
+    }
+
+    // o que o aluno vê: próximas aulas, reposições e mensalidade
+    match /vistas/{id} {
+      allow get: if doPar(id);
+      allow create, update: if entrou() && vinc(id).personal == eu()
+        && request.resource.data.keys().hasOnly(['json', 'em'])
+        && request.resource.data.json is string && request.resource.data.json.size() < 60000;
+      allow delete: if doPar(id);
+    }
+
+    // convites de reposição e avisos de falta
+    match /avisos/{id} {
+      allow get, list: if entrou() && (resource.data.personal == eu() || resource.data.aluno == eu());
+      allow create: if entrou()
+        && request.resource.data.keys().hasOnly(['vinculo', 'personal', 'aluno', 'tipo', 'dia', 'h', 'dur', 'de', 'rp', 'st', 'em'])
+        && vinc(request.resource.data.vinculo).personal == request.resource.data.personal
+        && vinc(request.resource.data.vinculo).aluno == request.resource.data.aluno
+        && request.resource.data.dia.size() == 10 && request.resource.data.h.size() == 5
+        && ((request.resource.data.tipo == 'convite' && request.resource.data.st == 'proposta' && request.resource.data.personal == eu())
+            || (request.resource.data.tipo == 'falta' && request.resource.data.st == 'novo' && request.resource.data.aluno == eu()));
+      allow update: if entrou() && mudou(['st', 'em']) && (
+        (resource.data.personal == eu() && request.resource.data.st in ['visto', 'cancelada'])
+        || (resource.data.aluno == eu() && resource.data.tipo == 'convite' && resource.data.st == 'proposta'
+            && request.resource.data.st in ['aceita', 'recusada']));
+      allow delete: if entrou() && (resource.data.personal == eu() || resource.data.aluno == eu());
+    }
+
+    // evolução que o aluno escolheu mostrar (dado de saúde): ele grava e apaga, o personal só lê
+    match /evolucoes/{id} {
+      allow get, list: if entrou() && (resource.data.personal == eu() || resource.data.aluno == eu());
+      allow create, update: if entrou() && request.resource.data.aluno == eu()
+        && vinc(id).aluno == eu() && vinc(id).personal == request.resource.data.personal
+        && request.resource.data.keys().hasOnly(['personal', 'aluno', 'json', 'em'])
+        && request.resource.data.json is string && request.resource.data.json.size() < 900000;
+      allow delete: if entrou() && (resource.data.personal == eu() || resource.data.aluno == eu());
+    }
+  }
+}
