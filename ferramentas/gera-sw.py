@@ -1,7 +1,7 @@
 """Refaz versao.js e sw.js com a lista de arquivos e uma versão nova. Rode depois de cada mudança: python3 ferramentas/gera-sw.py"""
 import hashlib,json,pathlib,datetime
 r=pathlib.Path(__file__).resolve().parent.parent
-arqs=['index.html','entrada.html','entrada.js','personal.html','versao.js','atualiza.js','local.js','movimento.js','boneco.js','analise.js','relatorio.js','perfil.js','personal.js','agenda.js','qr.js','convite.html','aluno.html','aluno.js','nuvem.js','nuvem-config.js','nuvem-personal.js','privacidade.html','fogo.js','leitor.js','marca.svg','manifest.webmanifest','personal.webmanifest']+sorted(str(p.relative_to(r)) for g in('icone-*.png','fontes/*.woff2','exercicios/*.webp') for p in r.glob(g))
+arqs=['index.html','entrada.html','entrada.js','personal.html','versao.js','atualiza.js','local.js','movimento.js','boneco.js','analise.js','relatorio.js','perfil.js','personal.js','agenda.js','qr.js','convite.html','aluno.html','aluno.js','aulas.js','nuvem.js','nuvem-config.js','nuvem-personal.js','privacidade.html','fogo.js','leitor.js','marca.svg','manifest.webmanifest','personal.webmanifest']+sorted(str(p.relative_to(r)) for g in('icone-*.png','fontes/*.woff2','exercicios/*.webp') for p in r.glob(g))
 agora=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-3)))
 (r/'versao.js').write_text(f"window.VERSAO='{agora:%d/%m/%Y %H:%M}';\n")
 H={a:hashlib.sha256((r/a).read_bytes()).hexdigest()[:10] for a in arqs}

@@ -25,3 +25,7 @@ Agenda do personal (`agenda.js`): alunos, horários, reposições, mensalidades 
 Conta e nuvem (Firebase, plano grátis): ligado por `nuvem-config.js`; com `firebase:null` o app volta a funcionar só no celular. `fogo.js` é a ponte com o Firebase, gerada de `ferramentas/nuvem/fogo-src.js` (`npx esbuild fogo-src.js --bundle --minify --outfile=fogo.js`). As regras do banco estão em `ferramentas/nuvem/firestore.rules`. `nuvem-personal.js` sincroniza a agenda e fala com os alunos; `aluno.html` é a área do aluno.
 
 Marca: `marca.svg`, três barras (peso, músculo e gordura) formando a letra D da análise corporal. Cores: amarelo `#f5b700`, vermelho `#ee4358`, azul `#4d8bf5`, fundo `#17181a`. `entrada.html` é a tela de entrada e login. `atualiza.js` cuida das versões em todas as páginas.
+
+Treinos na conta (`nuvem.js`, `sinc`): cada registro leva `_t`, a hora da última mudança, e o que foi apagado fica em `meu-treino-apagados`. Ao salvar, junta celular e nuvem e vale a mudança mais nova. Perfil e medidas só entram se a pessoa ligar.
+
+Avisos do aluno ao personal usam `tipo: "falta"` e o campo `rp`: vazio = não vai na aula, `pedido` = sugere reposição, `ferias` = período de `dia` até `de`.

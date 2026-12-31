@@ -13,7 +13,7 @@ const PC=[['nome',60],['nasc',10],['sexo',20],['altura',0],['objetivo',40],['niv
 function limpa(j){const o={p:{},m:{}};if(!j||typeof j!=='object')return o;for(const[k,n]of PC){const v=j.p?.[k];if(k==='altura'){if(v>=100&&v<=230)o.p[k]=+v}else if(typeof v==='string'&&v)o.p[k]=v.slice(0,n)}
  for(const[d,x]of Object.entries(j.m||{})){if(!/^\d{4}-\d\d-\d\d$/.test(d)||!x)continue;const y={};for(const[k,,,a,b]of T)if(typeof x[k]==='number'&&x[k]>=a&&x[k]<=b)y[k]=x[k];if(Object.keys(y).length)o.m[d]=y}return o}
 let D;try{D=limpa(JSON.parse(localStorage.getItem(CH)))}catch{D=limpa()}
-const grava=()=>{try{localStorage.setItem(CH,JSON.stringify(D));return true}catch{av('Não consegui salvar. O espaço do aparelho pode ter acabado.');return false}};
+const grava=()=>{try{localStorage.setItem(CH,JSON.stringify(D));localStorage.setItem('meu-treino-perfil-t',Date.now());dispatchEvent(new Event('treinos'));return true}catch{av('Não consegui salvar. O espaço do aparelho pode ter acabado.');return false}};
 const dias=()=>Object.keys(D.m).sort(),serie=k=>dias().filter(d=>D.m[d][k]!=null).map(d=>({d,v:D.m[d][k]}));
 const idade=()=>{const n=D.p.nasc;if(!n)return null;const a=dt(n),h=new Date();let i=h.getFullYear()-a.getFullYear();if(h.getMonth()<a.getMonth()||h.getMonth()===a.getMonth()&&h.getDate()<a.getDate())i--;return i>=0&&i<120?i:null};
 document.head.insertAdjacentHTML('beforeend',`<style>
@@ -102,5 +102,6 @@ $('pen').onclick=async()=>{const j=pacote();if(!j)return;const f='evolucao-'+(D.
  try{await(await claude.use('downloads')).save({filename:f,data:await relatorio.pdf(j)});$('pes').textContent='PDF pronto. O personal pode ler direto ou importar no painel dele.'}catch(e){$('pes').textContent=e?.code==='declined'?'Envio cancelado.':'Não consegui criar o arquivo. Tente de novo.'}};
 // O texto é entregue como promessa: o Safari só deixa copiar durante o toque.
 $('pco').onclick=async()=>{const j=pacote();if(!j)return;const t=analise.codifica(j);try{if(window.ClipboardItem)await navigator.clipboard.write([new ClipboardItem({'text/plain':t.then(x=>new Blob([x],{type:'text/plain'}))})]);else await navigator.clipboard.writeText(await t);$('pes').textContent='Código copiado. Cole na conversa com o personal; ele cola no painel dele.'}catch{$('pes').textContent='O celular não deixou copiar. Use "Enviar para o personal".'}};
+addEventListener('treinos-nuvem',()=>{try{D=limpa(JSON.parse(localStorage.getItem(CH)))}catch{}if($('perfil').open){campos();tudo()}});
 window.perfil={dados:()=>D,restaura(j){if(!j)return;const n=limpa(j);D={p:{...D.p,...n.p},m:{...D.m,...n.m}};grava();campos();tudo()}};
 }
