@@ -1,1 +1,1 @@
-window.VERSAO='31/12/2026 20:28';
+window.VERSAO='01/01/2027 11:16';

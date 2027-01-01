@@ -39,7 +39,7 @@ function livres(a,ate,junto){const C=S().cfg,us=new Set(grade(a,hoje()).map(g=>g
   const alvo=min([...us][0]||'08:00');l.sort((x,y)=>us.has(y)-us.has(x)||Math.abs(min(x)-alvo)-Math.abs(min(y)-alvo));const u=l.find(h=>Math.abs(min(h)-min(l[0]))>=60);for(const h of[l[0],u])if(h)o.push({d,h})}// quem treina todo dia: oferece outro horário no mesmo dia
  if(!o.length&&!junto)return livres(a,ate,1);return o.slice(0,8)}
 // ---- mensagens ----
-const zap=(f,t)=>window.open('https://wa.me/'+(fone(f)||'')+'?text='+encodeURIComponent(t),'_blank','noopener');
+const zap=(f,t)=>nuvem.zap(fone(f),t);
 const b64=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 function convite(r){const D=S(),a=D.al[r.al],de=r.de.split('|')[1],u=new URL('convite.html',location.href);u.hash=b64({p:D.cfg.nome,f:fone(D.cfg.fone),d:r.dia,h:r.h,m:a.dur,de});zap(a.fone,`Oi, ${pri(a.nome)}! Vamos repor a aula de ${dl(de)}?\nSugestão: ${dl(r.dia)}, às ${r.h}.\nToque para aceitar ou pedir outro horário:\n${u.href}`)}
 // aluno no app: o convite vai para a área dele, e o WhatsApp só avisa. Fora do app, vai o link de resposta.
