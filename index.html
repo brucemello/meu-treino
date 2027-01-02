@@ -142,7 +142,7 @@ input,select{height:44px;width:100%;border:1.5px solid var(--line);border-radius
 <div id="det" hidden></div>
 <footer id="pe"><span id="qt" role="status"></span><button id="usa">Colocar no treino</button></footer>
 </dialog>
-<dialog id="enq" aria-labelledby="ent"><h2 id="ent">Enquadrar foto</h2><p class="mut">Arraste a foto para posicionar. Use dois dedos ou a barra para aproximar.</p><canvas id="enc" width="1080" height="1350" tabindex="0" role="img" aria-label="Prévia da imagem. Use as setas para mover a foto."></canvas><label for="enz">Zoom<input type="range" id="enz" min="100" max="300"></label><div class="row"><button class="ok" id="eno">Gerar imagem</button><button id="enr">Voltar ao automático</button><button id="env">Cancelar</button></div></dialog>
+<dialog id="enq" aria-labelledby="ent"><h2 id="ent" tabindex="-1" autofocus style="outline:0">Enquadrar foto</h2><p class="mut">Arraste a foto para posicionar. Use dois dedos ou a barra para aproximar e afastar.</p><canvas id="enc" width="1080" height="1350" tabindex="0" role="img" aria-label="Prévia da imagem. Use as setas para mover a foto."></canvas><label for="enz">Zoom<input type="range" id="enz" min="50" max="300"></label><div class="row"><button class="ok" id="eno">Gerar imagem</button><button id="enr">Voltar ao automático</button><button id="env">Cancelar</button></div></dialog>
 <dialog id="esp" aria-labelledby="et"><form id="ef" novalidate><div class="row sp"><h2 id="et">Registrar esporte</h2><button type="button" id="efe">Fechar</button></div>
 <button type="button" id="eimp">Importar print do relógio</button><label class="sr" for="ein">Print do resumo do exercício</label><input type="file" id="ein" accept="image/*" multiple tabindex="-1">
 <p class="mut" id="eav" role="status"></p>
@@ -349,17 +349,24 @@ function barra(k,x,W,y0){k.fillStyle='#17181a';k.fillRect(0,0,W,1350);const cor=
 // Foto em tamanho razoável: leve para arrastar e para guardar na galeria.
 const reduz=i=>{const e=Math.min(1,1800/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*e);c.height=Math.round(i.height*e);c.getContext('2d').drawImage(i,0,0,c.width,c.height);return c};
 const base=f=>f._b||=new Promise(r=>f.toBlob(r,'image/jpeg',.85));
-// Lugar da foto: p guarda zoom, x e y. O topo e os lados ficam sempre cobertos; embaixo ela pode acabar atrás do texto.
+// Lugar da foto: p guarda zoom, x e y. Zoom 1 cobre a imagem toda; abaixo disso ela encolhe até a metade e as sobras levam o fundo desfocado.
 // Sem ajuste, supõe o rosto a um terço da altura da foto e põe ele no meio da parte livre.
-function lugar(f,y0){const W=1080,H=1350,e0=Math.max(W/f.width,H/f.height),mi=Math.min(1,Math.max(W/f.width,(y0+40)/f.height)/e0),p=f._p||{},z=Math.min(3,Math.max(mi,p.z||1)),w=f.width*e0*z,h=f.height*e0*z,lim=(v,a)=>Math.min(0,Math.max(a,v));return{z,mi,w,h,x:lim(p.x??(W-w)/2,W-w),y:lim(p.y??y0*.5-h*.34,y0+40-h)}}
+function lugar(f,y0){const W=1080,H=1350,e0=Math.max(W/f.width,H/f.height),p=f._p||{},z=Math.min(3,Math.max(.5,p.z||1)),w=f.width*e0*z,h=f.height*e0*z,lim=(v,a,b)=>Math.min(Math.max(a,b),Math.max(Math.min(a,b),v));return{z,w,h,x:lim(p.x??(W-w)/2,W-w,0),y:lim(p.y??y0*.5-h*.34,Math.min(0,y0+40-h),Math.max(0,1-z)*700)}}
+function desenhaFoto(k,f,L){const W=1080,H=1350;if(L.x>0||L.y>0||L.x+L.w<W||L.y+L.h<H){
+  // só as laterais da foto, para o rosto não aparecer duas vezes. Desfoque que funciona em qualquer iPhone: reduz a foto a poucos pontos e amplia de volta
+  const fundo=f._f||=(()=>{const l=document.createElement('canvas'),t=l.getContext('2d'),v=f.width*.12;l.width=64;l.height=80;t.drawImage(f,0,0,v,f.height,0,0,33,80);t.drawImage(f,f.width-v,0,v,f.height,32,0,32,80);let a=l;for(const[w,h]of[[9,11],[36,45],[144,180]]){const c=document.createElement('canvas');c.width=w;c.height=h;const q=c.getContext('2d');q.imageSmoothingEnabled=true;q.imageSmoothingQuality='high';q.drawImage(a,0,0,w,h);a=c}return a})();
+  k.imageSmoothingEnabled=true;k.imageSmoothingQuality='high';k.drawImage(fundo,-40,-50,W+80,H+100);
+  const c=f._c||=document.createElement('canvas');c.width=W;c.height=H;const q=c.getContext('2d');q.drawImage(f,L.x,L.y,L.w,L.h);q.globalCompositeOperation='destination-out';
+  const some=(x0,y0,x1,y1,a,b,w,h)=>{const g=q.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'#000');g.addColorStop(1,'rgba(0,0,0,0)');q.fillStyle=g;q.fillRect(a,b,w,h)},m=130,R=L.x+L.w,B=L.y+L.h;
+  if(L.x>0)some(L.x,0,L.x+m,0,L.x-1,0,m+1,H);if(R<W)some(R,0,R-m,0,R-m,0,m+1,H);if(L.y>0)some(0,L.y,0,L.y+m,0,L.y-1,W,m+1);if(B<H)some(0,B,0,B-m,0,B-m,W,m+1);k.drawImage(c,0,0)}
+ else k.drawImage(f,L.x,L.y,L.w,L.h)}
 window.postar={async refaz(r){await treino.carrega(r.dia);if(!feitos().length)return toast('Não há exercício marcado como feito nesse dia.');const f=r.base?reduz(await lerFoto(new Blob([r.base],{type:'image/jpeg'}))):'sem';if(r.p)f._p=r.p;foto=f;fid=r.id;$('fotol').textContent=r.base?'Trocar foto':'Tirar ou escolher foto';await monta();$('post').scrollIntoView({block:'start'});toast('Imagem refeita com os dados de agora')}};
 async function monta(){const n=++vez,x=feitos(),dia=sel,id=fid,ft=foto;if(!foto||!x.length)return;try{await Promise.all(['700 60px "Barlow Condensed"','600 38px Barlow'].map(f=>document.fonts.load(f)))}catch{}if(n!==vez)return;
  const c=document.createElement('canvas'),sem=ft==='sem',pos=pinta(c,x,ft);c.width&&($('ajf').hidden=sem);
  $('fotoimg').src=c.toDataURL('image/jpeg',.9);cartao=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));if(n===vez){$('cartao').hidden=false;window.galeria?.guarda({id,dia,blob:cartao,base:sem?null:await base(ft),p:pos})}}
 function pinta(c,x,foto){const W=1080,H=1350,sem=foto==='sem';c.width=W;c.height=H;const k=c.getContext('2d');let L=null;
  const so=x.length===1&&x[0].grupo==='esporte'&&dose(x[0])!=='',duas=x.length>7,lin=duas?Math.ceil(x.length/2):x.length,rg=so?null:window.sessao?.dados?.(sel),z=duas?Math.min(1,(rg?480:600)/(lin*52)):1,passo=duas?52*z:50,pl=rg?176:0,alt=so?340:lin*passo+210+pl,y0=H-alt;
- if(sem)x.every(e=>e.grupo==='esporte')?bola(k,W,y0,/v[ôo]lei|futebol|basquete/i.test(x[0].nome)):barra(k,x,W,y0);else{L=lugar(foto,y0);k.fillStyle='#17181a';k.fillRect(0,0,W,H);k.drawImage(foto,L.x,L.y,L.w,L.h);const yb=L.y+L.h;if(yb<H){const g=k.createLinearGradient(0,yb-200,0,yb-2);g.addColorStop(0,'rgba(23,24,26,0)');g.addColorStop(1,'#17181a');k.fillStyle=g;k.fillRect(0,yb-200,W,200)}
-  const d=k.createLinearGradient(0,y0-160,0,y0+60);d.addColorStop(0,'rgba(15,16,18,0)');d.addColorStop(1,'rgba(15,16,18,.82)');k.fillStyle=d;k.fillRect(0,y0-160,W,alt+160)}
+ if(sem)x.every(e=>e.grupo==='esporte')?bola(k,W,y0,/v[ôo]lei|futebol|basquete/i.test(x[0].nome)):barra(k,x,W,y0);else{L=lugar(foto,y0);desenhaFoto(k,foto,L);const d=k.createLinearGradient(0,y0-160,0,y0+60);d.addColorStop(0,'rgba(15,16,18,0)');d.addColorStop(1,'rgba(15,16,18,.82)');k.fillStyle=d;k.fillRect(0,y0-160,W,alt+160)}
  const cabe=(t,w)=>{if(k.measureText(t).width<=w)return t;while(t.length>1&&k.measureText(t+'…').width>w)t=t.slice(0,-1);return t.trim()+'…'};
  k.textBaseline='alphabetic';k.fillStyle='#fff';const tt=cap(titulo(x).slice(8));for(let z=80;z>=46;z-=2){k.font='700 '+z+'px "Barlow Condensed","Arial Narrow",sans-serif';if(k.measureText(tt).width<=W-120)break}k.fillText(tt,60,y0+62);
  k.font='500 34px Barlow,system-ui,sans-serif';k.fillStyle='rgba(255,255,255,.85)';{const t=dataBR()+(!rg&&window.sessao?.txt(sel)?', '+sessao.txt(sel):'');for(let z=34;z>=24&&k.measureText(t).width>W-120;z--)k.font='500 '+z+'px Barlow,system-ui,sans-serif';k.fillText(t,60,y0+112)};
@@ -367,11 +374,11 @@ function pinta(c,x,foto){const W=1080,H=1350,sem=foto==='sem';c.width=W;c.height
  // Só o nome de cada exercício (esporte leva também o tempo). Até 7 em uma coluna, mais que isso em duas. Sempre entram todos.
  x.forEach((q,i)=>{const t=q.nome+(q.grupo==='esporte'&&dose(q)?', '+dose(q):''),cl=duas?Math.floor(i/lin):0,x0=60+cl*490,y=y0+178+pl+(duas?i%lin:i)*passo,w=duas?432:W-160;k.fillStyle=cor[q.grupo];k.beginPath();k.arc(x0+12,y-12*z,11*z,0,7);k.fill();k.fillStyle='#fff';
   for(let f=Math.round(36*z),m=Math.min(f,24);f>=m;f--){k.font='600 '+f+'px Barlow,system-ui,sans-serif';if(k.measureText(t).width<=w)break}k.fillText(cabe(t,w),x0+38,y)});
- return L&&{z:L.z,x:L.x,y:L.y,mi:L.mi}}
+ return L&&{z:L.z,x:L.x,y:L.y}}
 // Enquadrar: arrasta com um dedo, aproxima com dois ou pela barra. O texto fica parado.
 {const A=$('enq'),c=$('enc'),zb=$('enz'),pt=new Map();let f=null,ok=null,q=0,d0=0;
-const vejo=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;if(!f)return;const r=pinta(c,feitos(),f);f._p=r;zb.min=Math.ceil(r.mi*100);zb.value=Math.round(r.z*100)})};
-const zoom=(z,cx=540,cy=300)=>{const p=f._p;if(!p)return;z=Math.min(3,Math.max(zb.min/100||1,z));const r=z/p.z;f._p={z,x:cx-(cx-p.x)*r,y:cy-(cy-p.y)*r};vejo()};
+const vejo=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;if(!f)return;const r=pinta(c,feitos(),f);f._p=r;zb.value=Math.round(r.z*100)})};
+const zoom=(z,cx=540,cy=300)=>{const p=f._p;if(!p)return;z=Math.min(3,Math.max(.5,z));const r=z/p.z;f._p={z,x:cx-(cx-p.x)*r,y:cy-(cy-p.y)*r};vejo()};
 const em=e=>{const b=c.getBoundingClientRect();return[(e.clientX-b.left)*1080/b.width,(e.clientY-b.top)*1350/b.height]};
 c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);pt.set(e.pointerId,em(e));d0=0};
 c.onpointermove=e=>{const a=pt.get(e.pointerId);if(!a||!f?._p)return;const n=em(e);pt.set(e.pointerId,n);const v=[...pt.values()];if(v.length===1){f._p={...f._p,x:f._p.x+n[0]-a[0],y:f._p.y+n[1]-a[1]};vejo()}else{const d=Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1]);if(d0)zoom(f._p.z*d/d0,(v[0][0]+v[1][0])/2,(v[0][1]+v[1][1])/2);d0=d}};
@@ -380,7 +387,7 @@ c.onkeydown=e=>{const m={ArrowLeft:[-30,0],ArrowRight:[30,0],ArrowUp:[0,-30],Arr
 zb.oninput=()=>zoom(zb.value/100);
 $('eno').onclick=()=>{ok=true;A.close()};$('enr').onclick=()=>{f._p=null;vejo()};$('env').onclick=()=>A.close();
 // devolve true se a pessoa confirmou; cancelar deixa a foto como estava
-window.enquadra=async foto=>{try{await Promise.all(['700 60px "Barlow Condensed"','600 38px Barlow'].map(t=>document.fonts.load(t)))}catch{}const antes=foto._p;f=foto;ok=false;pt.clear();zb.min=100;vejo();A.showModal();A.scrollTop=0;await new Promise(r=>A.addEventListener('close',r,{once:true}));f=null;if(!ok)foto._p=antes;return ok}}
+window.enquadra=async foto=>{try{await Promise.all(['700 60px "Barlow Condensed"','600 38px Barlow'].map(t=>document.fonts.load(t)))}catch{}const antes=foto._p;f=foto;ok=false;pt.clear();vejo();A.showModal();A.scrollTop=0;await new Promise(r=>A.addEventListener('close',r,{once:true}));f=null;if(!ok)foto._p=antes;return ok}}
 let assinatura='',pedido=null;
 // #foto-AAAAMMDD-códigos vem do botão de câmera do widget. Nada é gravado antes de a pessoa escolher a foto.
 function doWidget(){const m=/^#foto(?:-(\d{4})(\d\d)(\d\d))?(?:-((?:\d\d)+))?$/.exec(location.hash);if(!m)return;const d=m[1]?m[1]+'-'+m[2]+'-'+m[3]:iso(new Date());if(iso(parse(d))!==d)return;
