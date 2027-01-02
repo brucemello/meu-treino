@@ -90,6 +90,7 @@ input,select{height:44px;width:100%;border:1.5px solid var(--line);border-radius
 #toast button{border-color:currentColor}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(min-width:900px){main{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:56px}#av{grid-column:1/-1}}
+.vid{display:flex;align-items:center;width:fit-content;min-height:44px}
 </style>
 </head><body>
 <main>
@@ -150,6 +151,7 @@ input,select{height:44px;width:100%;border:1.5px solid var(--line);border-radius
 <script src="local.js"></script>
 <script src="atualiza.js"></script>
 <script src="movimento.js"></script>
+<script src="videos.js"></script>
 <script src="analise.js"></script>
 <script src="relatorio.js" defer></script>
 <script src="nuvem-config.js"></script>
@@ -267,7 +269,8 @@ funcional|Dinâmico|Elevação de quadril com toque nos pés||Mãos no chão atr
 funcional|Abdômen|Pallof press||De lado para a polia, segure o cabo com as duas mãos na frente do peito.|Estique os braços à frente sem deixar o cabo girar o seu tronco.|Volte devagar, com o abdômen contraído o tempo todo. Faça os dois lados.
 superior|Costas|Remada unilateral com halter||Joelho e mão do mesmo lado apoiados no banco, coluna reta e o halter na outra mão.|Puxe o halter em direção ao quadril, com o cotovelo rente ao corpo.|Desça devagar até esticar o braço. As repetições são por lado.
 funcional|Dinâmico|Polichinelo|t|Em pé, pés juntos e braços ao lado do corpo.|Salte abrindo as pernas e levando os braços acima da cabeça.|Salte de novo para fechar. Caia na ponta dos pés, com os joelhos soltos.
-funcional|Dinâmico|Salto patinador|t|Em pé, joelhos soltos e tronco um pouco inclinado à frente.|Salte para o lado e caia em uma perna só, com a outra cruzando por trás.|Amorteça dobrando o joelho, alinhado com a ponta do pé, e salte para o outro lado.`.split('\n').map(l=>{const[g,f,n,t,...p]=l.split('|');return{g,f,n,t:!!t,p}});
+funcional|Dinâmico|Salto patinador|t|Em pé, joelhos soltos e tronco um pouco inclinado à frente.|Salte para o lado e caia em uma perna só, com a outra cruzando por trás.|Amorteça dobrando o joelho, alinhado com a ponta do pé, e salte para o outro lado.
+funcional|Abdômen|Abdominal remador||Deitado de costas, pernas esticadas e braços esticados atrás da cabeça.|Suba o tronco e dobre os joelhos ao mesmo tempo, levando os braços para a frente, por fora dos joelhos.|Volte devagar até esticar tudo de novo, sem bater as costas no chão.`.split('\n').map(l=>{const[g,f,n,t,...p]=l.split('|');return{g,f,n,t:!!t,p}});
 const acha=n=>EX.find(e=>e.n===n);
 const PR=[['Mobilidade + trabalho funcional',['Mobilidade de quadril','Mobilidade de tornozelo','Agachamento livre','Subida no caixote com halteres','Elevação de quadril unilateral','Remada alta com barra W','Afundo pliométrico','Elevação de quadril com toque nos pés','Panturrilha sentado','Pallof press'],
  // blocos na ordem do treino: [título, descanso, [séries, repetições, observação]...]
@@ -386,9 +389,12 @@ $('ef').onsubmit=e=>{e.preventDefault();const er=[],o={},L={h:['Horas',0,23],m:[
  const{h,m,...x}=o,d={...x,nome,tempo:h||m?(h||0)*60+(m||0):null};evez++;
  if(eid&&itens.has(eid)){muda(eid,d);$('esp').close();return}
  cria(crypto.randomUUID(),{dia:sel,mes:sel.slice(0,7),grupo:'esporte',series:null,reps:null,carga:null,un:'min',feito:true,ord:ordem=Math.max(ordem+1,Date.now()),...d}).then(()=>{$('esp').close();$('post').scrollIntoView({block:'start'})},()=>{$('eer').textContent='Não consegui salvar. O espaço do aparelho pode ter acabado.'})};
+// Abre direto o vídeo do exercício; sem vídeo cadastrado, sobra a busca.
+function videos(n){const v=VIDEOS[acha(n)?.n],a=(u,t)=>`<a class="vid" target="_blank" rel="noopener" href="https://www.youtube.com/${u}">${t}</a>`;
+ return(v?a('watch?v='+v,'Ver o vídeo deste exercício'):'')+a('results?search_query='+encodeURIComponent('como fazer '+n+' execução correta'),v?'Procurar outros vídeos':'Procurar vídeos no YouTube')}
 function linha(id){const li=document.createElement('li');li.className='ex';
  li.innerHTML=`<div class="blk" hidden><b></b><span></span></div><div class="top"><button class="ck"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M4 11.5l5 5 9-11"/></svg></button><div><h3></h3><span class="mut"></span></div><button class="del"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2"><path d="M4 4l12 12M16 4L4 16"/></svg></button></div><div class="f">${[['series','Séries'],['reps','Repet.'],['carga','Carga kg']].map(([k,n])=>`<label>${n}<input id="${k}-${id}" data-k="${k}" inputmode="decimal" maxlength="6" autocomplete="off"></label>`).join('')}<div class="tp"><label>Tempo<input id="tempo-${id}" data-k="tempo" inputmode="decimal" maxlength="6" autocomplete="off"></label><label>Unidade<select id="un-${id}"><option value="s">seg</option><option value="min">min</option></select></label></div></div><button class="cf" aria-expanded="false">Como fazer</button><div class="como" hidden></div>`;
- const cf=li.querySelector('.cf'),cm=li.querySelector('.como');cf.onclick=()=>{const n=val(id).nome,p=acha(n)?.p;cm.innerHTML=mexe(n)+(p?`<ol>${p.map(x=>`<li>${x}</li>`).join('')}</ol>`:'')+'<a target="_blank" rel="noopener">Ver vídeos no YouTube</a>';cm.lastChild.href='https://www.youtube.com/results?search_query='+encodeURIComponent('como fazer '+n+' execução correta');cm.hidden=!cm.hidden;cf.setAttribute('aria-expanded',!cm.hidden)};
+ const cf=li.querySelector('.cf'),cm=li.querySelector('.como');cf.onclick=()=>{const n=val(id).nome,p=acha(n)?.p;cm.innerHTML=mexe(n)+(p?`<ol>${p.map(x=>`<li>${x}</li>`).join('')}</ol>`:'')+videos(n);cm.hidden=!cm.hidden;cf.setAttribute('aria-expanded',!cm.hidden)};
  li.querySelector('.ck').onclick=()=>muda(id,{feito:!val(id).feito});
  li.querySelector('.del').onclick=()=>apaga(id);
  li.querySelector('select').onchange=e=>muda(id,{un:e.target.value});
@@ -431,7 +437,7 @@ const figura=n=>acha(n)?`<img class="fg" src="exercicios/${slug(n)}.webp" width=
 const FO=['Peito','Costas','Ombro','Braço','Coxa','Glúteo e panturrilha','Abdômen','Isometria','Dinâmico','Mobilidade'],esc=new Set(),
  // exercícios de perna sem aparelho também aparecem em Funcional
  FU=new Set(['Agachamento livre','Afundo caminhando','Subida no caixote','Afundo pliométrico','Elevação de quadril unilateral','Subida no caixote com halteres']),noG=(e,g)=>!g||e.g===g||g==='funcional'&&FU.has(e.n),foc=e=>cgr==='funcional'&&FU.has(e.n)?'Dinâmico':e.f,
- SINO={'Polichinelo':'jumping jack','Salto patinador':'skater jump skaters lateral','Afundo com halteres':'passada avanco bulgaro','Afundo caminhando':'passada avanco','Abdominal':'crunch supra','Elevação de pernas':'infra','Escalador':'mountain climber','Elevação pélvica':'hip thrust','Voador':'peck deck','Puxada alta':'pulley puxador','Panturrilha':'gemeos','Agachamento':'com barra','Agachamento livre':'sem peso peso do corpo','Flexão de braço':'push up'};let cgr='',cfo='',cqt='';
+ SINO={'Abdominal remador':'remada sit up completo','Polichinelo':'jumping jack','Salto patinador':'skater jump skaters lateral','Afundo com halteres':'passada avanco bulgaro','Afundo caminhando':'passada avanco','Abdominal':'crunch supra','Elevação de pernas':'infra','Escalador':'mountain climber','Elevação pélvica':'hip thrust','Voador':'peck deck','Puxada alta':'pulley puxador','Panturrilha':'gemeos','Agachamento':'com barra','Agachamento livre':'sem peso peso do corpo','Flexão de braço':'push up'};let cgr='',cfo='',cqt='';
 const limpo=t=>slug(t).replace(/-/g,' ').trim();
 function lista(){const q=limpo(cqt),ja=new Set(doDia(sel).map(e=>e.nome));
  $('cg').innerHTML=[['','Todos'],...KA.map(g=>[g,G[g].s])].map(([g,n])=>`<button data-g="${g}" aria-pressed="${!cqt.trim()&&g===cgr}">${n}</button>`).join('');
@@ -444,7 +450,7 @@ function abre(g){cgr=g||'';cfo='';cqt='';$('busca').value='';esc.clear();$('det'
 function troca(n){esc.has(n)?esc.delete(n):esc.add(n);const b=[...$('cards').querySelectorAll('.es')].find(b=>b.dataset.n===n);if(b){const on=esc.has(n);b.setAttribute('aria-pressed',on);b.parentNode.classList.toggle('on',on);b.querySelector('small').textContent=on?'Escolhido':acha(n).f}conta()}
 let volta=0;
 function detalhe(n){const e=acha(n),d=doDia(sel).some(x=>x.nome===n);volta=$('cat').scrollTop;
- $('det').innerHTML=`<button data-x="volta">Voltar para a lista</button><h2 style="margin-top:16px">${e.n}</h2><p class="mut">${G[e.g].n}, ${e.f.toLowerCase()}</p>${mexe(n)}<ol>${e.p.map(p=>`<li>${p}</li>`).join('')}</ol><a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent('como fazer '+n+' execução correta')}">Ver vídeos no YouTube</a><div class="row">${d?'<p class="mut">Já está no dia.</p>':`<button data-x="esc" data-n="${n}">${esc.has(n)?'Tirar da escolha':'Escolher este'}</button>`}</div>`;
+ $('det').innerHTML=`<button data-x="volta">Voltar para a lista</button><h2 style="margin-top:16px">${e.n}</h2><p class="mut">${G[e.g].n}, ${e.f.toLowerCase()}</p>${mexe(n)}<ol>${e.p.map(p=>`<li>${p}</li>`).join('')}</ol>${videos(n)}<div class="row">${d?'<p class="mut">Já está no dia.</p>':`<button data-x="esc" data-n="${n}">${esc.has(n)?'Tirar da escolha':'Escolher este'}</button>`}</div>`;
  $('lis').hidden=true;$('det').hidden=false;$('cat').scrollTop=0}
 function fechaDet(){$('det').hidden=true;$('lis').hidden=false;$('cat').scrollTop=volta}
 $('cards').onclick=e=>{const v=e.target.closest('.ver'),b=e.target.closest('.es');if(v)detalhe(v.dataset.v);else if(b&&!b.disabled)troca(b.dataset.n)};
