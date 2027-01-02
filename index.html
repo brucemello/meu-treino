@@ -157,6 +157,7 @@ input,select{height:44px;width:100%;border:1.5px solid var(--line);border-radius
 <script src="aulas.js" defer></script>
 <script src="leitor.js" defer></script>
 <script src="assistente.js" defer></script>
+<script src="sessao.js" defer></script>
 <script src="perfil.js" defer></script>
 <script>
 {
@@ -338,7 +339,7 @@ async function monta(){const n=++vez,x=feitos();if(!foto||!x.length)return;try{a
  if(sem)x.every(e=>e.grupo==='esporte')?bola(k,W,y0,/v[ôo]lei|futebol|basquete/i.test(x[0].nome)):barra(k,x,W,y0);else{const d=k.createLinearGradient(0,y0-160,0,y0+60);d.addColorStop(0,'rgba(15,16,18,0)');d.addColorStop(1,'rgba(15,16,18,.82)');k.fillStyle=d;k.fillRect(0,y0-160,W,alt+160)}
  const cabe=(t,w)=>{if(k.measureText(t).width<=w)return t;while(t.length>1&&k.measureText(t+'…').width>w)t=t.slice(0,-1);return t.trim()+'…'};
  k.textBaseline='alphabetic';k.fillStyle='#fff';const tt=cap(titulo(x).slice(8));for(let z=80;z>=46;z-=2){k.font='700 '+z+'px "Barlow Condensed","Arial Narrow",sans-serif';if(k.measureText(tt).width<=W-120)break}k.fillText(tt,60,y0+62);
- k.font='500 34px Barlow,system-ui,sans-serif';k.fillStyle='rgba(255,255,255,.85)';k.fillText(dataBR(),60,y0+112);
+ k.font='500 34px Barlow,system-ui,sans-serif';k.fillStyle='rgba(255,255,255,.85)';k.fillText(dataBR()+(window.sessao?.txt(sel)?', '+sessao.txt(sel):''),60,y0+112);
  const cor=COR;if(so)placar(k,x[0],W,y0+232);else
  // Até 7: uma linha para cada. Mais que isso: duas colunas, com as séries embaixo do nome. Sempre entram todos.
  x.forEach((q,i)=>{const t=dose(q),cl=duas?Math.floor(i/lin):0,x0=60+cl*490,y=y0+178+(duas?i%lin:i)*passo;k.fillStyle=cor[q.grupo];k.beginPath();k.arc(x0+12,y-12*z,11*z,0,7);k.fill();k.fillStyle='#fff';
@@ -358,7 +359,7 @@ $('fotoin').onchange=async e=>{const a=e.target.files[0];e.target.value='';if(!a
 $('soresumo').onclick=async()=>{foto='sem';$('fotoav').textContent='';$('fotol').textContent='Tirar ou escolher foto';await traz();await monta()};
 $('fotos').onclick=async()=>{if(!cartao)return;const m=t=>$('fotoav').textContent=t,dica='Segure o dedo na imagem acima para salvar.';if(!salva)return m(dica);
  try{await salva.save({filename:'treino-'+sel+'.jpg',data:cartao});m('Agora abra o GymRats, faça o check-in e escolha essa foto.')}catch(e){if(e?.code!=='declined')m('Não deu para salvar por aqui. '+dica)}};
-$('legenda').onclick=async()=>{const x=feitos(),t=[titulo(x),...x.map(e=>[e.nome,dose(e)].filter(Boolean).join(': '))].join('\n');try{await navigator.clipboard.writeText(t);$('fotoav').textContent='Legenda copiada. Cole na descrição do check-in.'}catch{$('fotoav').textContent=t}};
+$('legenda').onclick=async()=>{const x=feitos(),t=[titulo(x)+(window.sessao?.txt(sel)?', '+sessao.txt(sel):''),...x.map(e=>[e.nome,dose(e)].filter(Boolean).join(': '))].join('\n');try{await navigator.clipboard.writeText(t);$('fotoav').textContent='Legenda copiada. Cole na descrição do check-in.'}catch{$('fotoav').textContent=t}};
 if(window.claude?.use)claude.use('downloads').then(d=>salva=d,()=>{});
 // Esporte na lista do dia: os números do relógio e um botão para corrigir.
 function linhaEsp(id){const li=linha(id);li.querySelector('.f').remove();li.querySelector('.cf').remove();li.querySelector('.como').remove();li.insertAdjacentHTML('beforeend','<div class="em"><p></p><button class="cf">Corrigir dados</button></div>');li.querySelector('.cf').onclick=()=>abreEsp(id);return li}
@@ -420,7 +421,7 @@ function desenha(){
   const k=li.querySelector('.blk');k.hidden=!e.bloco||x[i-1]?.bloco===e.bloco;k.firstChild.textContent=e.bloco||'';k.lastChild.textContent=e.desc||'';
   const c=li.querySelector('.ck');c.setAttribute('aria-pressed',!!e.feito);c.setAttribute('aria-label','Feito: '+e.nome);li.querySelector('.del').setAttribute('aria-label','Remover '+e.nome);
   for(const q of li.querySelectorAll('input'))if(q!==document.activeElement){const v=e[q.dataset.k]==null?'':String(e[q.dataset.k]).replace('.',',');if(q.value!==v)q.value=v}
-  if(e.grupo==='esporte')li.querySelector('.em p').textContent=[dose(e),e.fcx?'máximo '+e.fcx+' bpm':'',e.kcal&&e.kcalt?'total '+e.kcalt+' kcal':''].filter(Boolean).join(', ')||'Sem dados do relógio';else li.querySelector('select').value=e.un==='s'?'s':'min'})}
+  if(e.grupo==='esporte')li.querySelector('.em p').textContent=[dose(e),e.fcx?'máximo '+e.fcx+' bpm':'',e.kcal&&e.kcalt?'total '+e.kcalt+' kcal':''].filter(Boolean).join(', ')||'Sem dados do relógio';else li.querySelector('select').value=e.un==='s'?'s':'min'});dispatchEvent(new Event('desenhou'))}
 const slug=n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-');
 const mexe=n=>acha(n)?movimento(slug(n),n):'';
 const figura=n=>acha(n)?`<img class="fg" src="exercicios/${slug(n)}.webp" width="480" height="240" loading="lazy" alt="">`:'';
@@ -471,7 +472,7 @@ $('undo').onclick=()=>{desfaz?.();$('toast').hidden=true};
 addEventListener('pagehide',()=>{for(const id of [...pend.keys()])grava(id)});
 // usado pelo assistente.js
 const atras=(d,n)=>{const x=parse(d);x.setDate(x.getDate()-n);return iso(x)},naFaixa=(d,n)=>[...itens.keys()].map(val).filter(e=>e.dia<d&&e.dia>=atras(d,n));
-window.treino={EX,slug,sel:()=>sel,noDia:d=>doDia(d),recentes:(d,n)=>new Set(naFaixa(d,n).map(e=>e.nome)),semana:d=>{const c={superior:0,inferior:0,funcional:0};for(const e of naFaixa(d,7))if(e.grupo in c)c[e.grupo]++;return c},
+window.treino={EX,slug,toast:t=>toast(t),redesenha(){assinatura='';desenha()},marca(d){for(const e of doDia(d))if(!e.feito&&e.grupo!=='esporte')muda(e.id,{feito:true})},sel:()=>sel,noDia:d=>doDia(d),recentes:(d,n)=>new Set(naFaixa(d,n).map(e=>e.nome)),semana:d=>{const c={superior:0,inferior:0,funcional:0};for(const e of naFaixa(d,7))if(e.grupo in c)c[e.grupo]++;return c},
  async carrega(d){if(d!==sel)vai(d);for(let i=0;i<30&&col&&!pronto;i++)await new Promise(r=>setTimeout(r,50))},
  coloca(d,l,t){return this.colocaV([[d,l]],t)},
  // vários dias de uma vez; x.g é o grupo de um exercício que não está no app
