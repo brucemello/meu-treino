@@ -90,6 +90,7 @@ input,select{height:44px;width:100%;border:1.5px solid var(--line);border-radius
 #toast button{border-color:currentColor}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(min-width:900px){main{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:56px}#av{grid-column:1/-1}}
+#gal{width:100%;min-height:48px;margin-top:12px}#gal[hidden]{display:none}.trv :disabled{opacity:1}.trv .f input,.trv .f select{border-color:transparent;background:var(--soft)}
 .vid{display:flex;align-items:center;width:fit-content;min-height:44px}
 </style>
 </head><body>
@@ -118,6 +119,8 @@ input,select{height:44px;width:100%;border:1.5px solid var(--line);border-radius
 <label class="foto" for="fotoin" id="fotol">Tirar ou escolher foto</label><input type="file" id="fotoin" accept="image/*"> <button id="soresumo">Só o resumo, sem foto</button>
 <div id="cartao" hidden><img id="fotoimg" alt="Imagem com o resumo do treino"><div class="row"><button class="ok" id="fotos">Compartilhar ou salvar</button><button id="legenda">Copiar legenda</button></div><p class="mut" id="fotoav" role="status"></p></div>
 </div>
+<button id="gal" hidden></button>
+<div id="add">
 <div id="fic"></div>
 <h3 style="margin-top:26px">Treinos prontos</h3>
 <div id="pr"></div>
@@ -125,6 +128,7 @@ input,select{height:44px;width:100%;border:1.5px solid var(--line);border-radius
 <p class="mut">Escolha pela imagem: a lista mostra como é cada exercício.</p>
 <div id="gr"></div>
 <button id="abre">Ver todos os exercícios</button>
+</div>
 </section>
 </main>
 <dialog id="cat" aria-labelledby="catt">
@@ -160,6 +164,7 @@ input,select{height:44px;width:100%;border:1.5px solid var(--line);border-radius
 <script src="leitor.js" defer></script>
 <script src="assistente.js" defer></script>
 <script src="sessao.js" defer></script>
+<script src="fotos.js" defer></script>
 <script src="perfil.js" defer></script>
 <script>
 {
@@ -314,11 +319,13 @@ function assina(){off?.();off=null;itens.clear();if(!col){desenha();return}
 async function ultimo(nome){const loc=[...itens.keys()].map(val);let v=loc;
  if(col)try{const s=await Promise.race([col.where('nome','==',nome).get(),new Promise((_,r)=>setTimeout(r,1500))]);v=loc.concat(s.docs.map(d=>d.data()))}catch{}
  return v.filter(x=>x.nome===nome).sort((a,b)=>a.dia<b.dia?1:-1)[0]}
-async function poe(nome,dia=sel,junto,pre){const b=acha(nome),grupo=b?.g||gru;if(doDia(dia).some(x=>x.nome===nome))return junto||toast(nome+' já está neste dia');
+// Treino finalizado fica travado: só muda depois de "Reabrir para editar" (sessao.js).
+const travado=d=>!!window.sessao?.travado?.(d),AVT='Este treino foi finalizado. Toque em Reabrir para editar se quiser mudar.';
+async function poe(nome,dia=sel,junto,pre){if(travado(dia))return toast(AVT);const b=acha(nome),grupo=b?.g||gru;if(doDia(dia).some(x=>x.nome===nome))return junto||toast(nome+' já está neste dia');
  const u=await ultimo(nome),t=!!b?.t;if(doDia(dia).some(x=>x.nome===nome))return;
  cria(crypto.randomUUID(),{dia,mes:dia.slice(0,7),grupo,nome,series:u?.series??3,reps:u?u.reps??null:t?null:12,carga:u?.carga??null,tempo:u?u.tempo??null:t?30:null,un:u?.un||(t?'s':'min'),feito:false,ord:ordem=Math.max(ordem+1,Date.now()),...pre}).catch(()=>{})}
 // A foto fica só no aparelho: o cartão é desenhado aqui e nada é enviado.
-let foto=null,cartao=null,salva=null,vez=0;
+let foto=null,fid='',cartao=null,salva=null,vez=0;
 const num=v=>String(v).replace('.',','),feitos=()=>doDia(sel).filter(e=>e.feito);
 const dur=m=>m>=60?Math.floor(m/60)+'h'+(m%60?p2(Math.round(m%60)):''):Math.round(m)+' min';
 const dose=e=>e.grupo==='esporte'?[e.tempo?dur(e.tempo):'',e.dist?num(e.dist)+' km':'',e.kcal||e.kcalt?(e.kcal||e.kcalt)+' kcal':'',e.fcm?e.fcm+' bpm':''].filter(Boolean).join(', '):[e.series!=null&&e.reps!=null?num(e.series)+' x '+num(e.reps):e.series!=null&&e.tempo!=null?num(e.series)+' x '+num(e.tempo)+' '+(e.un==='s'?'s':'min'):e.series!=null?num(e.series)+(e.series===1?' série':' séries'):e.reps!=null?num(e.reps)+' rep.':'',e.carga?num(e.carga)+' kg':'',e.tempo!=null&&(e.reps!=null||e.series==null)?num(e.tempo)+' '+(e.un==='s'?'s':'min'):''].filter(Boolean).join(', ');
@@ -337,7 +344,10 @@ function barra(k,x,W,y0){k.fillStyle='#17181a';k.fillRect(0,0,W,1350);const cor=
  v.forEach((e,i)=>{const esq=i<h,longe=esq?h-1-i:i-h,t=alto*(1-longe*.09),a=esq?ini+i*(p+8):fim-(n-i)*(p+8)+8;k.fillStyle='#17181a';k.fillRect(a-4,cy-t/2,p+8,t);k.fillStyle=cor[e.grupo];caixa(a,cy-t/2,p,t,10)});
  const se=x.reduce((a,e)=>a+(e.series||0),0);k.textBaseline='alphabetic';k.fillStyle='#fff';k.font='700 92px "Barlow Condensed","Arial Narrow",sans-serif';const at=x.some(e=>e.grupo==='esporte');k.fillText(x.length+(at?x.length===1?' atividade':' atividades':x.length===1?' exercício':' exercícios'),60,130);
  if(se){k.font='500 40px Barlow,system-ui,sans-serif';k.fillStyle='rgba(255,255,255,.8)';k.fillText(num(se)+(se===1?' série':' séries')+' no total',60,188)}}
-async function monta(){const n=++vez,x=feitos();if(!foto||!x.length)return;try{await Promise.all(['700 60px "Barlow Condensed"','600 38px Barlow'].map(f=>document.fonts.load(f)))}catch{}if(n!==vez)return;
+// Recorte da foto no tamanho da imagem, para poder refazer depois.
+const recorte=f=>f._b||=new Promise(r=>{const c=document.createElement('canvas'),e=Math.max(1080/f.width,1350/f.height);c.width=1080;c.height=1350;c.getContext('2d').drawImage(f,(1080-f.width*e)/2,(1350-f.height*e)/2,f.width*e,f.height*e);c.toBlob(r,'image/jpeg',.88)});
+window.postar={async refaz(r){await treino.carrega(r.dia);if(!feitos().length)return toast('Não há exercício marcado como feito nesse dia.');const f=r.base?await lerFoto(new Blob([r.base],{type:'image/jpeg'})):'sem';foto=f;fid=r.id;$('fotol').textContent=r.base?'Trocar foto':'Tirar ou escolher foto';await monta();$('post').scrollIntoView({block:'start'});toast('Imagem refeita com os dados de agora')}};
+async function monta(){const n=++vez,x=feitos(),dia=sel,id=fid,ft=foto;if(!foto||!x.length)return;try{await Promise.all(['700 60px "Barlow Condensed"','600 38px Barlow'].map(f=>document.fonts.load(f)))}catch{}if(n!==vez)return;
  const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const k=c.getContext('2d'),e=foto==='sem'?1:Math.max(W/foto.width,H/foto.height);
  const sem=foto==='sem';if(!sem)k.drawImage(foto,(W-foto.width*e)/2,(H-foto.height*e)/2,foto.width*e,foto.height*e);
  const so=x.length===1&&x[0].grupo==='esporte'&&dose(x[0])!=='',duas=x.length>7,lin=duas?Math.ceil(x.length/2):x.length,rg=so?null:window.sessao?.dados?.(sel),z=duas?Math.min(1,(rg?480:600)/(lin*52)):1,passo=duas?52*z:50,pl=rg?176:0,alt=so?340:lin*passo+210+pl,y0=H-alt;
@@ -349,18 +359,18 @@ async function monta(){const n=++vez,x=feitos();if(!foto||!x.length)return;try{a
  // Só o nome de cada exercício (esporte leva também o tempo). Até 7 em uma coluna, mais que isso em duas. Sempre entram todos.
  x.forEach((q,i)=>{const t=q.nome+(q.grupo==='esporte'&&dose(q)?', '+dose(q):''),cl=duas?Math.floor(i/lin):0,x0=60+cl*490,y=y0+178+pl+(duas?i%lin:i)*passo,w=duas?432:W-160;k.fillStyle=cor[q.grupo];k.beginPath();k.arc(x0+12,y-12*z,11*z,0,7);k.fill();k.fillStyle='#fff';
   for(let f=Math.round(36*z),m=Math.min(f,24);f>=m;f--){k.font='600 '+f+'px Barlow,system-ui,sans-serif';if(k.measureText(t).width<=w)break}k.fillText(cabe(t,w),x0+38,y)});
- $('fotoimg').src=c.toDataURL('image/jpeg',.9);cartao=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));if(n===vez)$('cartao').hidden=false}
+ $('fotoimg').src=c.toDataURL('image/jpeg',.9);cartao=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));if(n===vez){$('cartao').hidden=false;window.galeria?.guarda({id,dia,blob:cartao,base:sem?null:await recorte(ft)})}}
 let assinatura='',pedido=null;
 // #foto-AAAAMMDD-códigos vem do botão de câmera do widget. Nada é gravado antes de a pessoa escolher a foto.
 function doWidget(){const m=/^#foto(?:-(\d{4})(\d\d)(\d\d))?(?:-((?:\d\d)+))?$/.exec(location.hash);if(!m)return;const d=m[1]?m[1]+'-'+m[2]+'-'+m[3]:iso(new Date());if(iso(parse(d))!==d)return;
  pedido={dia:d,nomes:[...new Set((m[4]||'').match(/../g)||[])].map(i=>EX[+i]?.n).filter(Boolean),rola:true};vai(d)}
-async function traz(){const p=pedido;if(!p||p.dia!==sel)return;pedido=null;for(const n of p.nomes){await poe(n,p.dia,true);const e=doDia(p.dia).find(x=>x.nome===n);if(e&&!e.feito)muda(e.id,{feito:true})}}
+async function traz(){const p=pedido;if(!p||p.dia!==sel)return;pedido=null;if(travado(p.dia))return;for(const n of p.nomes){await poe(n,p.dia,true);const e=doDia(p.dia).find(x=>x.nome===n);if(e&&!e.feito)muda(e.id,{feito:true})}}
 function post(){const t=doDia(sel),x=feitos(),w=pedido?.dia===sel?pedido.nomes.filter(n=>!x.some(e=>e.nome===n)).length:0,espera=carregando||!!col&&!pronto,pode=!espera&&!!(x.length||w),a=JSON.stringify([sel,x.map(e=>[e.nome,dose(e)]),window.sessao?.txt(sel)]);$('post').hidden=!t.length&&pedido?.dia!==sel;$('fotol').classList.toggle('off',!pode);$('fotoin').disabled=$('soresumo').disabled=!pode;
  $('postd').textContent=espera?'Carregando…':w?`${w===1?'1 exercício marcado':w+' exercícios marcados'} no widget. Escolha uma opção e ${w===1?'ele entra':'eles entram'} aqui neste dia também.`:x.length?'A imagem sai com o resumo do que você marcou como feito.':'Marque o que você fez para criar a imagem com o resumo.';
  if(a!==assinatura){$('fotoav').textContent='';const outro=!assinatura.startsWith(JSON.stringify([sel]).slice(0,-1));assinatura=a;if(outro)foto=null;if(!foto||!x.length){vez++;cartao=null;$('cartao').hidden=true;$('fotol').textContent='Tirar ou escolher foto'}else monta()}
  if(pedido?.rola&&!espera){pedido.rola=false;$('post').scrollIntoView({block:'start'})}}
-$('fotoin').onchange=async e=>{const a=e.target.files[0];e.target.value='';if(!a)return;$('fotoav').textContent='';try{foto=await lerFoto(a);$('fotol').textContent='Trocar foto';await traz();await monta()}catch{toast('Não consegui abrir essa foto. Tente outra.')}};
-$('soresumo').onclick=async()=>{foto='sem';$('fotoav').textContent='';$('fotol').textContent='Tirar ou escolher foto';await traz();await monta()};
+$('fotoin').onchange=async e=>{const a=e.target.files[0];e.target.value='';if(!a)return;$('fotoav').textContent='';try{foto=await lerFoto(a);fid=crypto.randomUUID();$('fotol').textContent='Trocar foto';await traz();await monta()}catch{toast('Não consegui abrir essa foto. Tente outra.')}};
+$('soresumo').onclick=async()=>{foto='sem';fid='resumo-'+sel;window.galeria?.mortos.delete(fid);$('fotoav').textContent='';$('fotol').textContent='Tirar ou escolher foto';await traz();await monta()};
 $('fotos').onclick=async()=>{if(!cartao)return;const m=t=>$('fotoav').textContent=t,dica='Segure o dedo na imagem acima para salvar.';if(!salva)return m(dica);
  try{await salva.save({filename:'treino-'+sel+'.jpg',data:cartao});m('Agora abra o GymRats, faça o check-in e escolha essa foto.')}catch(e){if(e?.code!=='declined')m('Não deu para salvar por aqui. '+dica)}};
 $('legenda').onclick=async()=>{const x=feitos(),t=[titulo(x)+(window.sessao?.txt(sel)?', '+sessao.txt(sel):''),...x.map(e=>e.grupo==='esporte'?[e.nome,dose(e)].filter(Boolean).join(': '):e.nome)].join('\n');try{await navigator.clipboard.writeText(t);$('fotoav').textContent='Legenda copiada. Cole na descrição do check-in.'}catch{$('fotoav').textContent=t}};
@@ -419,7 +429,7 @@ function desenha(){
  const trava=!!col&&!pronto||carregando;for(const b of document.querySelectorAll('#gr button,#abre,#pr button'))b.disabled=trava;
  $('vazio').hidden=!!x.length;$('vazio').textContent=trava?'Carregando seus treinos…':'Nenhum exercício neste dia ainda.';
  $('acoes').hidden=!x.length;$('acoes').style.display=x.length?'':'none';if(!x.length)$('copia').hidden=true;
- post();$('todos').textContent=f===x.length?'Desmarcar tudo':'Marcar tudo como feito';
+ post();const tv=travado(sel);$('add').hidden=tv;$('todos').hidden=tv;$('todos').textContent=f===x.length?'Desmarcar tudo':'Marcar tudo como feito';
  const ids=new Set(x.map(e=>e.id));for(const[id,li]of linhas)if(!ids.has(id)){linhas.delete(id);li.remove()}
  x.forEach((e,i)=>{let li=linhas.get(e.id);if(!li){li=(e.grupo==='esporte'?linhaEsp:linha)(e.id);linhas.set(e.id,li)}
   if($('lista').children[i]!==li)$('lista').insertBefore(li,$('lista').children[i]||null);
@@ -428,7 +438,7 @@ function desenha(){
   const k=li.querySelector('.blk');k.hidden=!e.bloco||x[i-1]?.bloco===e.bloco;k.firstChild.textContent=e.bloco||'';k.lastChild.textContent=e.desc||'';
   const c=li.querySelector('.ck');c.setAttribute('aria-pressed',!!e.feito);c.setAttribute('aria-label','Feito: '+e.nome);li.querySelector('.del').setAttribute('aria-label','Remover '+e.nome);
   for(const q of li.querySelectorAll('input'))if(q!==document.activeElement){const v=e[q.dataset.k]==null?'':String(e[q.dataset.k]).replace('.',',');if(q.value!==v)q.value=v}
-  if(e.grupo==='esporte')li.querySelector('.em p').textContent=[dose(e),e.fcx?'máximo '+e.fcx+' bpm':'',e.kcal&&e.kcalt?'total '+e.kcalt+' kcal':''].filter(Boolean).join(', ')||'Sem dados do relógio';else li.querySelector('select').value=e.un==='s'?'s':'min'});dispatchEvent(new Event('desenhou'))}
+  if(e.grupo==='esporte')li.querySelector('.em p').textContent=[dose(e),e.fcx?'máximo '+e.fcx+' bpm':'',e.kcal&&e.kcalt?'total '+e.kcalt+' kcal':''].filter(Boolean).join(', ')||'Sem dados do relógio';else{li.querySelector('select').value=e.un==='s'?'s':'min';li.classList.toggle('trv',tv);for(const q of li.querySelectorAll('.f input,select,.ck'))q.disabled=tv;li.querySelector('.del').style.visibility=tv?'hidden':''}});dispatchEvent(new Event('desenhou'))}
 const slug=n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-');
 const mexe=n=>acha(n)?movimento(slug(n),n):'';
 const figura=n=>acha(n)?`<img class="fg" src="exercicios/${slug(n)}.webp" width="480" height="240" loading="lazy" alt="">`:'';
@@ -473,7 +483,7 @@ $('cal').onclick=e=>{const b=e.target.closest('[data-d]');if(b)vai(b.dataset.d)}
 $('ant').onclick=()=>passo(-1);$('prox').onclick=()=>passo(1);$('hj').onclick=()=>vai(iso(new Date()));
 $('todos').onclick=()=>{const x=doDia(sel),v=!x.every(e=>e.feito);for(const e of x)if(!!e.feito!==v)muda(e.id,{feito:v})};
 $('cpb').onclick=()=>{const c=$('copia');c.hidden=!c.hidden;$('cpb').setAttribute('aria-expanded',!c.hidden);const d=parse(sel);d.setDate(d.getDate()+7);$('cpd').value=iso(d)};
-$('cpok').onclick=async()=>{const d=$('cpd').value;if(!d||d===sel)return toast('Escolha um dia diferente');$('cpok').disabled=true;
+$('cpok').onclick=async()=>{const d=$('cpd').value;if(!d||d===sel)return toast('Escolha um dia diferente');if(travado(d))return toast('O treino desse dia já foi finalizado. Escolha outro dia.');$('cpok').disabled=true;
  try{for(const {id,...e} of doDia(sel)){const o={...e,...(e.grupo==='esporte'?{kcal:null,kcalt:null,fcm:null,fcx:null,dist:null}:{}),dia:d,mes:d.slice(0,7),feito:false,ord:ordem=Math.max(ordem+1,Date.now())},nid=crypto.randomUUID();
   if(o.mes===mes||!col)await cria(nid,o);else await col.doc(nid).set(o)}
   $('copia').hidden=true;$('cpb').setAttribute('aria-expanded',false);toast('Copiado para '+parse(d).toLocaleDateString('pt-BR',{day:'numeric',month:'long'}))}catch(e){falha(e)}
@@ -486,7 +496,7 @@ window.treino={EX,slug,toast:t=>toast(t),redesenha(){desenha()},marca(d){for(con
  async carrega(d){if(d!==sel)vai(d);for(let i=0;i<30&&col&&!pronto;i++)await new Promise(r=>setTimeout(r,50))},
  coloca(d,l,t){return this.colocaV([[d,l]],t)},
  // vários dias de uma vez; x.g é o grupo de um exercício que não está no app
- async colocaV(v,t){const novos=[],g0=gru;for(const[d,l]of v){await this.carrega(d);const antes=new Set(doDia(d).map(e=>e.id));for(const[n,{g,...x}]of l){if(g)gru=g;await poe(n,d,true,x);gru=g0}novos.push(...doDia(d).filter(e=>!antes.has(e.id)).map(e=>e.id))}if(v.length>1)await this.carrega(v[0][0]);toast(t,()=>{for(const id of novos){pend.delete(id);itens.delete(id);if(col)enfila(id,()=>col.doc(id).delete()).catch(falha)}desenha()});$('dia').scrollIntoView({block:'start'})}};
+ async colocaV(v,t){if(v.some(([d])=>travado(d))){toast(v.length>1?'Um dos dias escolhidos já tem treino finalizado. Reabra esse treino ou escolha outro dia.':AVT);return false}const novos=[],g0=gru;for(const[d,l]of v){await this.carrega(d);const antes=new Set(doDia(d).map(e=>e.id));for(const[n,{g,...x}]of l){if(g)gru=g;await poe(n,d,true,x);gru=g0}novos.push(...doDia(d).filter(e=>!antes.has(e.id)).map(e=>e.id))}if(v.length>1)await this.carrega(v[0][0]);toast(t,()=>{for(const id of novos){pend.delete(id);itens.delete(id);if(col)enfila(id,()=>col.doc(id).delete()).catch(falha)}desenha()});$('dia').scrollIntoView({block:'start'})}};
 desenha();doWidget();addEventListener('hashchange',doWidget);
 (async()=>{try{if(window.claude?.use){const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);const id=await user?.id();if(db&&id)col=db.collection('data/users/'+id)}}catch{}
  carregando=false;if(col)assina();else{aviso('Aqui os treinos não ficam salvos. Abra a página conectado à sua conta para guardar.');desenha()}})();
