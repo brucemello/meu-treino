@@ -20,7 +20,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #perfil{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:0;background:var(--bg);color:var(--ink);overflow-y:auto;overscroll-behavior:contain}
 #perfil>div{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 #perfil header{position:sticky;top:0;background:var(--bg);z-index:1;padding:calc(14px + env(safe-area-inset-top,0px)) 0 10px;border-bottom:1px solid var(--line)}
-#perfil section{padding-top:24px}#perfil h3{margin-bottom:10px}.pg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.pg .t{grid-column:1/-1}
+#perfil section{padding-top:24px}#perfil .fora{display:none}#pfn{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:12px -4px 0;padding:3px 4px}#pfn button{flex:none;border-radius:22px;padding:6px 16px}#pfn [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}#perfil .tgl{display:flex;gap:10px;align-items:center;min-height:46px;margin-top:8px;color:var(--ink);font-size:17px}#perfil .tgl input{width:22px;height:22px;min-height:0;margin:0;flex:none}#perfil h3{margin-bottom:10px}.pg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.pg .t{grid-column:1/-1}
 #perfil label{display:block;font-size:14px;color:var(--mut)}#perfil label>*{display:block;color:var(--ink);margin-top:3px}#perfil textarea{width:100%;font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);padding:10px;min-height:76px;resize:vertical}
 #perfil input[type=date]{-webkit-appearance:none;appearance:none;min-width:0}#res2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 #res2 div{background:var(--bg);padding:12px 14px}#res2 .n{font-size:30px;display:block}#res2 span{font-size:14px;color:var(--mut);display:block;line-height:1.3}
@@ -34,32 +34,34 @@ const h1=document.querySelector('h1');h1.insertAdjacentHTML('afterend','<button 
 try{const g=k=>JSON.parse(localStorage.getItem(k)||'null');psb.hidden=g('meu-treino-papel')!=='personal'&&!Object.keys(g('meu-treino-agenda-v1')?.al||{}).length&&!Object.keys(g('meu-treino-alunos-v1')||{}).length}catch{}bts.append(psb,$('pfb'));cab.append(h1,bts);
 const op=(v,l)=>l.map(x=>`<option${x===v?' selected':''}>${x}</option>`).join('');
 document.body.insertAdjacentHTML('beforeend',`<dialog id="perfil" aria-labelledby="pft"><div>
-<header class="row sp"><h2 id="pft">Perfil</h2><button id="pff">Fechar</button></header>
-<p class="mut" style="margin-top:12px">Seus dados e medidas ficam só neste celular, a não ser que você ligue a cópia na conta. O relatório também é lido aqui, sem ser enviado.</p>
-${window.nuvem?.on?'<section id="psec"><h3>Aulas com personal</h3><div id="pau"></div><p id="pam" role="status" style="margin-top:10px"></p></section>':''}
-<section><h3>Seus dados</h3><div class="pg">
+<header><div class="row sp" style="margin:0"><h2 id="pft">Perfil</h2><button id="pff">Fechar</button></div><nav id="pfn" aria-label="Categorias do perfil">${[['dados','Meus dados'],['medidas','Medidas'],['saude','Saúde'],['personal','Personal'],['conta','Conta']].map(([k,n])=>`<button type="button" data-cat="${k}">${n}</button>`).join('')}</nav></header>
+<p class="mut" data-sec="dados" style="margin-top:12px">Seus dados e medidas ficam só neste celular, a não ser que você ligue a cópia na conta. O relatório também é lido aqui, sem ser enviado.</p>
+${window.nuvem?.on?'<section id="psec" data-sec="personal"><h3>Aulas com personal</h3><div id="pau"></div><p id="pam" role="status" style="margin-top:10px"></p></section>':''}
+<section data-sec="dados"><h3>Seus dados</h3><div class="pg">
 <label class="t" for="p-nome">Nome<input id="p-nome" data-p="nome" maxlength="60" autocomplete="off"></label>
 <label for="p-nasc">Nascimento<input type="date" id="p-nasc" data-p="nasc"></label>
 <label for="p-altura">Altura (cm)<input id="p-altura" data-p="altura" inputmode="decimal" maxlength="5" autocomplete="off"></label>
 <label for="p-sexo">Sexo biológico<select id="p-sexo" data-p="sexo"><option value="">Não informar</option>${op('',['Feminino','Masculino'])}</select></label>
 <label for="p-nivel">Experiência<select id="p-nivel" data-p="nivel"><option value="">Escolher</option>${op('',['Iniciante','Intermediário','Avançado'])}</select></label>
 <label class="t" for="p-objetivo">Objetivo<select id="p-objetivo" data-p="objetivo"><option value="">Escolher</option>${op('',['Ganhar massa muscular','Perder gordura','Ganhar força','Melhorar o condicionamento','Cuidar da saúde','Voltar de uma lesão'])}</select></label></div></section>
-<section><h3>Situação atual</h3><div id="res2"></div><p class="mut" id="imcn" style="margin-top:8px"></p></section>
-<section><h3>Análise de performance</h3><div id="anc"></div></section>
-<section><h3>Medições</h3><p class="mut">Importe uma foto, um print ou o PDF da bioimpedância. Você confere os números antes de salvar.</p>
+<section data-sec="medidas"><h3>Situação atual</h3><div id="res2"></div><p class="mut" id="imcn" style="margin-top:8px"></p></section>
+<section data-sec="medidas"><h3>Análise de performance</h3><div id="anc"></div></section>
+<section data-sec="medidas"><h3>Medições</h3><p class="mut">Importe uma foto, um print ou o PDF da bioimpedância. Você confere os números antes de salvar.</p>
 <div class="row"><button class="pri" id="impb">Importar bioimpedância</button><button id="manb">Preencher à mão</button></div><label class="sr" for="impin">Relatório de bioimpedância</label><input type="file" id="impin" tabindex="-1">
 <p id="pav" role="status" style="margin-top:10px"></p><div id="ficha" hidden></div><ul id="hist" style="margin-top:16px"></ul></section>
-<section id="evo"><h3>Evolução</h3><label for="gsel">Medida<select id="gsel"></select></label><div id="graf"></div></section>
-<section><h3>Desempenho nos treinos</h3><div id="ant"></div></section>
-<section><h3>Saúde</h3><div class="pg">${[['lesoes','Lesões ou dores','Ex.: dor no ombro direito'],['cond','Condições de saúde','Ex.: pressão alta, diabetes, asma'],['remedios','Remédios em uso',''],['alergias','Alergias','']].map(([k,n,e])=>`<label class="t" for="p-${k}">${n}<textarea id="p-${k}" data-p="${k}" maxlength="1000" placeholder="${e}"></textarea></label>`).join('')}
+<section id="evo" data-sec="medidas"><h3>Evolução</h3><label for="gsel">Medida<select id="gsel"></select></label><div id="graf"></div></section>
+<section data-sec="medidas"><h3>Desempenho nos treinos</h3><div id="ant"></div></section>
+<section data-sec="saude"><h3>Saúde</h3><div class="pg">${[['lesoes','Lesões ou dores','Ex.: dor no ombro direito'],['cond','Condições de saúde','Ex.: pressão alta, diabetes, asma'],['remedios','Remédios em uso',''],['alergias','Alergias','']].map(([k,n,e])=>`<label class="t" for="p-${k}">${n}<textarea id="p-${k}" data-p="${k}" maxlength="1000" placeholder="${e}"></textarea></label>`).join('')}
 <label class="t" for="p-contato">Contato de emergência<input id="p-contato" data-p="contato" maxlength="120" placeholder="Nome e telefone" autocomplete="off"></label></div>
 <p class="mut" style="margin-top:12px">Este perfil é um registro seu e não substitui avaliação médica. Para interpretar os resultados, fale com um médico, nutricionista ou educador físico.</p></section>
-<section><h3>Mostrar ao personal</h3><p>Gera um PDF com sua evolução dos últimos 6 meses para mandar no WhatsApp. O personal lê direto ou importa no painel dele.</p>
+<section data-sec="personal"><h3>Mostrar ao personal</h3><p>Gera um PDF com sua evolução dos últimos 6 meses para mandar no WhatsApp. O personal lê direto ou importa no painel dele.</p>
 <label for="pcs" style="display:flex;gap:10px;align-items:center;margin-top:12px;color:var(--ink);font-size:16px;min-height:44px"><input type="checkbox" id="pcs" style="width:22px;height:22px;min-height:0;flex:none;margin:0">Incluir pressão, lesões, condições de saúde, remédios e alergias</label>
 ${window.nuvem?.on?'<p style="margin-top:12px">Seu personal usa o app? <a href="aluno.html" style="color:inherit;font-weight:600">Abra Minhas aulas</a> para ver horários, responder reposições e mostrar sua evolução sempre atualizada.</p>':''}<div class="row"><button class="pri" id="pen">Enviar para o personal</button><button id="pco">Copiar código</button></div><p id="pes" role="status" style="margin-top:10px"></p>
 <p class="mut" style="margin-top:10px">O PDF leva nome, idade, sexo, altura, objetivo, medições e treinos. Só recebe quem você escolher. É personal? <a href="personal.html" style="color:inherit;font-weight:600">Abra o painel do personal</a>.</p></section>
+${window.nuvem?.on?'<section data-sec="conta"><h3>Minha conta</h3><div id="pconta"></div></section>':''}
 </div></dialog>`);
-$('perfil').firstElementChild.append($('bk'));$('bk').hidden=false;
+$('perfil').firstElementChild.append($('bk'));$('bk').hidden=false;$('bk').dataset.sec='conta';
+let cat='dados';const poeCat=c=>{cat=c;for(const b of $('pfn').children){const s=b.dataset.cat===c;b.setAttribute('aria-pressed',s);if(s)b.scrollIntoView({block:'nearest',inline:'center'})}for(const s of $('perfil').querySelectorAll('[data-sec]'))s.classList.toggle('fora',s.dataset.sec!==c);$('perfil').scrollTop=0;if(c==='medidas')graf();if(c==='conta')window.conta?.abre()};$('pfn').onclick=e=>{const b=e.target.closest('[data-cat]');if(b)poeCat(b.dataset.cat)};
 // ligação com o personal: digita o código aqui, aceita aqui, e as aulas abrem em seguida
 if(window.nuvem?.on){const N=nuvem,X=$('pau'),fala=t=>$('pam').textContent=t||'',vai=()=>location.href='aluno.html';let cv=null,F=null,U=null;
 const mostra=ou=>{const A=ou===true?null:N.pega('meu-treino-aulas'),h=hoje(),e=A?.l?.find(e=>e.d>=h&&!e.c&&!e.st);fala();
@@ -114,7 +116,7 @@ $('impin').onchange=async e=>{const a=e.target.files[0];e.target.value='';if(!a)
  catch{av(navigator.onLine?'Não consegui ler esse arquivo. Tente uma foto nítida, um print ou o PDF.':'Na primeira vez, a leitura precisa de internet para baixar o leitor. Conecte e tente de novo.')}
  $('impb').disabled=false};
 for(const e of document.querySelectorAll('[data-p]'))e.onchange=()=>{const k=e.dataset.p,t=e.value.trim();if(k==='altura'){let v=Number(t.replace(',','.'));if(v>0&&v<3)v=Math.round(v*100);if(t&&!(v>=100&&v<=230)){e.setAttribute('aria-invalid','true');av('');$('imcn').textContent='Altura: use centímetros, entre 100 e 230.';return}e.removeAttribute('aria-invalid');if(t){D.p.altura=v;e.value=nf(v)}else delete D.p.altura}else if(t)D.p[k]=t;else delete D.p[k];grava();resumo();analisa()};
-$('gsel').onchange=e=>{gk=e.target.value;graf()};$('pfb').onclick=()=>{campos();$('perfil').showModal();$('perfil').scrollTop=0;tudo()};$('pff').onclick=()=>{document.activeElement?.blur();$('perfil').close()};
+$('gsel').onchange=e=>{gk=e.target.value;graf()};$('pfb').onclick=()=>{campos();$('perfil').showModal();tudo();poeCat(cat)};$('pff').onclick=()=>{document.activeElement?.blur();$('perfil').close()};
 $('p-nasc').max=hoje();
 const pacote=()=>{if(!D.p.nome){$('pes').textContent='Preencha seu nome em "Seus dados" para o personal saber de quem é.';return null}return analise.pacote(D,itens(),$('pcs').checked)};
 $('pen').onclick=async()=>{const j=pacote();if(!j)return;const f='evolucao-'+(D.p.nome.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')||'aluno')+'-'+hoje()+'.pdf';$('pes').textContent='Montando o PDF…';
@@ -122,5 +124,7 @@ $('pen').onclick=async()=>{const j=pacote();if(!j)return;const f='evolucao-'+(D.
 // O texto é entregue como promessa: o Safari só deixa copiar durante o toque.
 $('pco').onclick=async()=>{const j=pacote();if(!j)return;const t=analise.codifica(j);try{if(window.ClipboardItem)await navigator.clipboard.write([new ClipboardItem({'text/plain':t.then(x=>new Blob([x],{type:'text/plain'}))})]);else await navigator.clipboard.writeText(await t);$('pes').textContent='Código copiado. Cole na conversa com o personal; ele cola no painel dele.'}catch{$('pes').textContent='O celular não deixou copiar. Use "Enviar para o personal".'}};
 addEventListener('treinos-nuvem',()=>{try{D=limpa(JSON.parse(localStorage.getItem(CH)))}catch{}if($('perfil').open){campos();tudo()}});
-window.perfil={dados:()=>D,restaura(j){if(!j)return;const n=limpa(j);D={p:{...D.p,...n.p},m:{...D.m,...n.m}};grava();campos();tudo()}};
+// aberto por outra tela: ./?perfil=conta
+window.perfil={abre(c){if(c)cat=c;$('pfb').click()},dados:()=>D,restaura(j){if(!j)return;const n=limpa(j);D={p:{...D.p,...n.p},m:{...D.m,...n.m}};grava();campos();tudo()}};
+const pq=new URLSearchParams(location.search).get('perfil');if(pq){history.replaceState(null,'',location.pathname);addEventListener('DOMContentLoaded',()=>perfil.abre(['dados','medidas','saude','personal','conta'].includes(pq)?pq:'dados'))}
 }
