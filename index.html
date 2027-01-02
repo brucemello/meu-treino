@@ -339,7 +339,7 @@ async function monta(){const n=++vez,x=feitos();if(!foto||!x.length)return;try{a
  if(sem)x.every(e=>e.grupo==='esporte')?bola(k,W,y0,/v[ôo]lei|futebol|basquete/i.test(x[0].nome)):barra(k,x,W,y0);else{const d=k.createLinearGradient(0,y0-160,0,y0+60);d.addColorStop(0,'rgba(15,16,18,0)');d.addColorStop(1,'rgba(15,16,18,.82)');k.fillStyle=d;k.fillRect(0,y0-160,W,alt+160)}
  const cabe=(t,w)=>{if(k.measureText(t).width<=w)return t;while(t.length>1&&k.measureText(t+'…').width>w)t=t.slice(0,-1);return t.trim()+'…'};
  k.textBaseline='alphabetic';k.fillStyle='#fff';const tt=cap(titulo(x).slice(8));for(let z=80;z>=46;z-=2){k.font='700 '+z+'px "Barlow Condensed","Arial Narrow",sans-serif';if(k.measureText(tt).width<=W-120)break}k.fillText(tt,60,y0+62);
- k.font='500 34px Barlow,system-ui,sans-serif';k.fillStyle='rgba(255,255,255,.85)';k.fillText(dataBR()+(window.sessao?.txt(sel)?', '+sessao.txt(sel):''),60,y0+112);
+ k.font='500 34px Barlow,system-ui,sans-serif';k.fillStyle='rgba(255,255,255,.85)';{const t=dataBR()+(window.sessao?.txt(sel)?', '+sessao.txt(sel):'');for(let z=34;z>=24&&k.measureText(t).width>W-120;z--)k.font='500 '+z+'px Barlow,system-ui,sans-serif';k.fillText(t,60,y0+112)};
  const cor=COR;if(so)placar(k,x[0],W,y0+232);else
  // Até 7: uma linha para cada. Mais que isso: duas colunas, com as séries embaixo do nome. Sempre entram todos.
  x.forEach((q,i)=>{const t=dose(q),cl=duas?Math.floor(i/lin):0,x0=60+cl*490,y=y0+178+(duas?i%lin:i)*passo;k.fillStyle=cor[q.grupo];k.beginPath();k.arc(x0+12,y-12*z,11*z,0,7);k.fill();k.fillStyle='#fff';
