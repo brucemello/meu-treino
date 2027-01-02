@@ -19,5 +19,5 @@ D.addEventListener('click',async e=>{const b=e.target.closest('[data-f]');if(!b)
 D.addEventListener('cancel',e=>{if(cur){e.preventDefault();grade()}});D.addEventListener('close',limpa);
 bt.onclick=async()=>{try{await grade();if(l.length)D.showModal()}catch{treino.toast('Não consegui abrir as imagens guardadas.')}};
 // apagada não volta sozinha quando o treino muda
-window.galeria={mortos,async guarda({id,dia,blob,base}){if(mortos.has(id))return;try{const o={id,dia,t:Date.now(),img:await blob.arrayBuffer(),base:base?await base.arrayBuffer():null};await usa('readwrite',s=>s.put(o));await conta()}catch{treino.toast('A imagem foi criada, mas não coube na galeria deste aparelho.')}}};
+window.galeria={mortos,async guarda({id,dia,blob,base,p}){if(mortos.has(id))return;try{const o={id,dia,t:Date.now(),img:await blob.arrayBuffer(),base:base?await base.arrayBuffer():null,p:p||null};await usa('readwrite',s=>s.put(o));await conta()}catch{treino.toast('A imagem foi criada, mas não coube na galeria deste aparelho.')}}};
 conta()})();
