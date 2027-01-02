@@ -265,7 +265,8 @@ superior|Ombro|Remada alta com barra W||Em pé, segure a barra W nas partes incl
 inferior|Coxa|Afundo pliométrico||Comece em afundo, com o tronco reto.|Salte e troque as pernas no ar.|Amorteça a queda dobrando os joelhos e emende o próximo salto.
 funcional|Dinâmico|Elevação de quadril com toque nos pés||Mãos no chão atrás do corpo, pés apoiados e quadril alto.|Chute uma perna para cima e toque o pé com a mão do lado contrário.|Volte com o quadril alto e troque de lado.
 funcional|Abdômen|Pallof press||De lado para a polia, segure o cabo com as duas mãos na frente do peito.|Estique os braços à frente sem deixar o cabo girar o seu tronco.|Volte devagar, com o abdômen contraído o tempo todo. Faça os dois lados.
-superior|Costas|Remada unilateral com halter||Joelho e mão do mesmo lado apoiados no banco, coluna reta e o halter na outra mão.|Puxe o halter em direção ao quadril, com o cotovelo rente ao corpo.|Desça devagar até esticar o braço. As repetições são por lado.`.split('\n').map(l=>{const[g,f,n,t,...p]=l.split('|');return{g,f,n,t:!!t,p}});
+superior|Costas|Remada unilateral com halter||Joelho e mão do mesmo lado apoiados no banco, coluna reta e o halter na outra mão.|Puxe o halter em direção ao quadril, com o cotovelo rente ao corpo.|Desça devagar até esticar o braço. As repetições são por lado.
+funcional|Dinâmico|Polichinelo|t|Em pé, pés juntos e braços ao lado do corpo.|Salte abrindo as pernas e levando os braços acima da cabeça.|Salte de novo para fechar. Caia na ponta dos pés, com os joelhos soltos.`.split('\n').map(l=>{const[g,f,n,t,...p]=l.split('|');return{g,f,n,t:!!t,p}});
 const acha=n=>EX.find(e=>e.n===n);
 const PR=[['Mobilidade + trabalho funcional',['Mobilidade de quadril','Mobilidade de tornozelo','Agachamento livre','Subida no caixote com halteres','Elevação de quadril unilateral','Remada alta com barra W','Afundo pliométrico','Elevação de quadril com toque nos pés','Panturrilha sentado','Pallof press'],
  // blocos na ordem do treino: [título, descanso, [séries, repetições, observação]...]
@@ -426,12 +427,15 @@ const slug=n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().re
 const mexe=n=>acha(n)?movimento(slug(n),n):'';
 const figura=n=>acha(n)?`<img class="fg" src="exercicios/${slug(n)}.webp" width="480" height="240" loading="lazy" alt="">`:'';
 // Catálogo com imagens: escolhe vários e coloca todos de uma vez no dia.
-const FO=['Peito','Costas','Ombro','Braço','Coxa','Glúteo e panturrilha','Abdômen','Isometria','Dinâmico','Mobilidade'],esc=new Set();let cgr='',cfo='',cqt='';
+const FO=['Peito','Costas','Ombro','Braço','Coxa','Glúteo e panturrilha','Abdômen','Isometria','Dinâmico','Mobilidade'],esc=new Set(),
+ // exercícios de perna sem aparelho também aparecem em Funcional
+ FU=new Set(['Agachamento livre','Afundo caminhando','Subida no caixote','Afundo pliométrico','Elevação de quadril unilateral','Subida no caixote com halteres']),noG=(e,g)=>!g||e.g===g||g==='funcional'&&FU.has(e.n),foc=e=>cgr==='funcional'&&FU.has(e.n)?'Dinâmico':e.f,
+ SINO={'Polichinelo':'jumping jack','Afundo com halteres':'passada avanco bulgaro','Afundo caminhando':'passada avanco','Abdominal':'crunch supra','Elevação de pernas':'infra','Escalador':'mountain climber','Elevação pélvica':'hip thrust','Voador':'peck deck','Puxada alta':'pulley puxador','Panturrilha':'gemeos','Agachamento':'com barra','Agachamento livre':'sem peso peso do corpo','Flexão de braço':'push up'};let cgr='',cfo='',cqt='';
 const limpo=t=>slug(t).replace(/-/g,' ').trim();
 function lista(){const q=limpo(cqt),ja=new Set(doDia(sel).map(e=>e.nome));
- $('cg').innerHTML=[['','Todos'],...KA.map(g=>[g,G[g].s])].map(([g,n])=>`<button data-g="${g}" aria-pressed="${g===cgr}">${n}</button>`).join('');
- const fs=FO.filter(f=>EX.some(e=>e.f===f&&(!cgr||e.g===cgr)));$('cfoco').innerHTML=fs.map(f=>`<button data-f="${f}" aria-pressed="${f===cfo}">${f}</button>`).join('');
- const x=EX.filter(e=>(!cgr||e.g===cgr)&&(!cfo||e.f===cfo)&&(!q||limpo(e.n+' '+e.f).includes(q))).sort((a,b)=>FO.indexOf(a.f)-FO.indexOf(b.f));
+ $('cg').innerHTML=[['','Todos'],...KA.map(g=>[g,G[g].s])].map(([g,n])=>`<button data-g="${g}" aria-pressed="${!cqt.trim()&&g===cgr}">${n}</button>`).join('');
+ const fs=FO.filter(f=>EX.some(e=>foc(e)===f&&noG(e,cgr)));$('cfoco').innerHTML=fs.map(f=>`<button data-f="${f}" aria-pressed="${!cqt.trim()&&f===cfo}">${f}</button>`).join('');
+ const x=EX.filter(e=>q?q.split(/\s+/).every(w=>limpo(e.n+' '+e.f+' '+(SINO[e.n]||'')).includes(w.length>4?w.replace(/s$/,''):w)):noG(e,cgr)&&(!cfo||foc(e)===cfo)).sort((a,b)=>FO.indexOf(foc(a))-FO.indexOf(foc(b)));
  $('cards').innerHTML=x.map(e=>{const on=esc.has(e.n),d=ja.has(e.n);return`<div class="cd${on||d?' on':''}" style="--c:var(--${e.g})"><button class="es" data-n="${e.n}" aria-pressed="${on||d}"${d?' disabled':''}>${figura(e.n)}<b>${e.n}</b><small>${d?'Já está no dia':on?'Escolhido':e.f}</small></button><button class="ver" data-v="${e.n}" aria-label="Ver movimento: ${e.n}">Ver movimento</button></div>`}).join('');
  $('nada').hidden=!!x.length||!q;conta()}
 function conta(){const n=esc.size;$('pe').style.display=n?'':'none';$('qt').textContent=n===1?'1 escolhido':n+' escolhidos'}
@@ -444,8 +448,8 @@ function detalhe(n){const e=acha(n),d=doDia(sel).some(x=>x.nome===n);volta=$('ca
 function fechaDet(){$('det').hidden=true;$('lis').hidden=false;$('cat').scrollTop=volta}
 $('cards').onclick=e=>{const v=e.target.closest('.ver'),b=e.target.closest('.es');if(v)detalhe(v.dataset.v);else if(b&&!b.disabled)troca(b.dataset.n)};
 $('det').onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;if(b.dataset.x==='esc')troca(b.dataset.n);fechaDet()};
-$('cg').onclick=e=>{const b=e.target.closest('button');if(b){cgr=b.dataset.g;cfo='';lista()}};
-$('cfoco').onclick=e=>{const b=e.target.closest('button');if(b){cfo=cfo===b.dataset.f?'':b.dataset.f;const x=$('cfoco').scrollLeft;lista();$('cfoco').scrollLeft=x;$('cat').scrollTop=0}};
+$('cg').onclick=e=>{const b=e.target.closest('button');if(b){cqt=$('busca').value='';cgr=b.dataset.g;cfo='';lista()}};
+$('cfoco').onclick=e=>{const b=e.target.closest('button');if(b){const qv=cqt.trim();cqt=$('busca').value='';cfo=!qv&&cfo===b.dataset.f?'':b.dataset.f;const x=$('cfoco').scrollLeft;lista();$('cfoco').scrollLeft=x;$('cat').scrollTop=0}};
 $('busca').oninput=e=>{cqt=e.target.value;lista()};$('busca').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
 $('fecha').onclick=()=>$('cat').close();$('cat').addEventListener('cancel',e=>{if(!$('det').hidden){e.preventDefault();fechaDet()}});
 $('novog').innerHTML=KA.map(g=>`<button data-g="${g}">${G[g].n}</button>`).join('');
