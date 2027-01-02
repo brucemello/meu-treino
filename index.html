@@ -91,6 +91,7 @@ input,select{height:44px;width:100%;border:1.5px solid var(--line);border-radius
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(min-width:900px){main{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:56px}#av{grid-column:1/-1}}
 #eno{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}#enq{border:0;width:100%;max-width:none;height:100%;max-height:none;margin:0;box-sizing:border-box;padding:calc(12px + env(safe-area-inset-top,0px)) 18px calc(18px + env(safe-area-inset-bottom,0px));background:var(--bg);color:var(--ink);overflow:auto}#enq>*{max-width:560px;margin-inline:auto}#enc{display:block;width:min(100%,calc((100dvh - 300px)*.8));min-width:220px;margin-block:12px;border-radius:12px;touch-action:none;cursor:grab}#enq label{display:flex;align-items:center;gap:14px;min-height:44px}#enz{flex:1;min-width:0;height:44px;accent-color:var(--ink)}#enq .row{margin-top:8px}
+#feito{justify-content:space-between;flex-wrap:nowrap;align-items:center;background:var(--soft);border-radius:10px;padding:10px 14px;margin-top:14px}#feito[hidden],#lista>[hidden]{display:none}#feito button{flex:none}
 #gal{width:100%;min-height:48px;margin-top:12px}#gal[hidden]{display:none}.trv :disabled{opacity:1}.trv .f input,.trv .f select{border-color:transparent;background:var(--soft)}
 .vid{display:flex;align-items:center;width:fit-content;min-height:44px}
 </style>
@@ -111,6 +112,7 @@ input,select{height:44px;width:100%;border:1.5px solid var(--line);border-radius
 <section aria-label="Treino do dia">
 <div class="row sp"><h2 id="dia"></h2><p class="mut" id="prog"></p></div>
 <button id="ebt">Registrar esporte (vôlei, corrida…)</button>
+<div id="feito" class="row" hidden><span></span><button type="button" id="verex">Ver exercícios</button></div>
 <ul id="lista"></ul>
 <p id="vazio" class="mut">Nenhum exercício neste dia ainda.</p>
 <div id="acoes" class="row"><button class="ok" id="todos">Marcar tudo como feito</button><button id="cpb" aria-expanded="false">Copiar para outro dia</button></div>
@@ -325,6 +327,8 @@ async function ultimo(nome){const loc=[...itens.keys()].map(val);let v=loc;
  if(col)try{const s=await Promise.race([col.where('nome','==',nome).get(),new Promise((_,r)=>setTimeout(r,1500))]);v=loc.concat(s.docs.map(d=>d.data()))}catch{}
  return v.filter(x=>x.nome===nome).sort((a,b)=>a.dia<b.dia?1:-1)[0]}
 // Treino finalizado fica travado: só muda depois de "Reabrir para editar" (sessao.js).
+// Depois de finalizado, os exercícios só aparecem quando a pessoa toca no dia (ou em Ver exercícios).
+let ver='';const fechado=d=>travado(d)&&ver!==d&&doDia(d).some(e=>e.grupo!=='esporte'),abreDia=d=>{ver=d;desenha();if(travado(d))$('dia').scrollIntoView({block:'start',behavior:'smooth'})};
 const travado=d=>!!window.sessao?.travado?.(d),AVT='Este treino foi finalizado. Toque em Reabrir para editar se quiser mudar.';
 async function poe(nome,dia=sel,junto,pre){if(travado(dia))return toast(AVT);const b=acha(nome),grupo=b?.g||gru;if(doDia(dia).some(x=>x.nome===nome))return junto||toast(nome+' já está neste dia');
  const u=await ultimo(nome),t=!!b?.t;if(doDia(dia).some(x=>x.nome===nome))return;
@@ -461,11 +465,11 @@ function desenha(){
  const trava=!!col&&!pronto||carregando;for(const b of document.querySelectorAll('#gr button,#abre,#pr button'))b.disabled=trava;
  $('vazio').hidden=!!x.length;$('vazio').textContent=trava?'Carregando seus treinos…':'Nenhum exercício neste dia ainda.';
  $('acoes').hidden=!x.length;$('acoes').style.display=x.length?'':'none';if(!x.length)$('copia').hidden=true;
- post();const tv=travado(sel);$('add').hidden=tv;$('todos').hidden=tv;$('todos').textContent=f===x.length?'Desmarcar tudo':'Marcar tudo como feito';
+ post();const tv=travado(sel),fe=fechado(sel),ac=x.filter(e=>e.grupo!=='esporte'),nf=ac.filter(e=>e.feito).length;$('feito').hidden=!fe;$('lista').hidden=fe&&ac.length===x.length;if(fe){$('acoes').style.display='none';$('copia').hidden=true;$('feito').firstElementChild.textContent=`Treino finalizado, ${nf===1?'1 exercício feito':nf+' exercícios feitos'}.`}$('add').hidden=tv;$('todos').hidden=tv;$('todos').textContent=f===x.length?'Desmarcar tudo':'Marcar tudo como feito';
  const ids=new Set(x.map(e=>e.id));for(const[id,li]of linhas)if(!ids.has(id)){linhas.delete(id);li.remove()}
  x.forEach((e,i)=>{let li=linhas.get(e.id);if(!li){li=(e.grupo==='esporte'?linhaEsp:linha)(e.id);linhas.set(e.id,li)}
   if($('lista').children[i]!==li)$('lista').insertBefore(li,$('lista').children[i]||null);
-  li.style.setProperty('--c',`var(--${e.grupo})`);li.style.setProperty('--t',G[e.grupo].t);
+  li.hidden=fe&&e.grupo!=='esporte';li.style.setProperty('--c',`var(--${e.grupo})`);li.style.setProperty('--t',G[e.grupo].t);
   li.querySelector('h3').textContent=e.nome;li.querySelector('.mut').textContent=G[e.grupo].n+(e.feito?', feito':'')+(e.nota?'. '+cap(e.nota):'');
   const k=li.querySelector('.blk');k.hidden=!e.bloco||x[i-1]?.bloco===e.bloco;k.firstChild.textContent=e.bloco||'';k.lastChild.textContent=e.desc||'';
   const c=li.querySelector('.ck');c.setAttribute('aria-pressed',!!e.feito);c.setAttribute('aria-label','Feito: '+e.nome);li.querySelector('.del').setAttribute('aria-label','Remover '+e.nome);
@@ -511,7 +515,7 @@ $('gr').innerHTML=KA.map(g=>`<button data-g="${g}" style="--c:var(--${g});--t:${
 $('gr').onclick=e=>{const b=e.target.closest('button');if(b)abre(b.dataset.g)};
 $('pr').innerHTML=PR.map(([n,e],i)=>`<button data-i="${i}">${n}<span>${e.length} exercícios</span></button>`).join('');
 $('pr').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const d=sel,[n,l,bl]=PR[b.dataset.i],ps=(bl||[]).flatMap(([t,q,...e])=>e.map(([series,reps,nota])=>({series,reps,bloco:t,desc:q,nota})));for(const[i,x]of l.entries())await poe(x,d,true,ps[i]);toast(n+' colocado no dia')};
-$('cal').onclick=e=>{const b=e.target.closest('[data-d]');if(b)vai(b.dataset.d)};
+$('cal').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const d=b.dataset.d,fecha=d===sel&&ver===d&&travado(d);ver=fecha?'':d;vai(d);if(!fecha&&travado(d))$('dia').scrollIntoView({block:'start',behavior:'smooth'})};
 $('ant').onclick=()=>passo(-1);$('prox').onclick=()=>passo(1);$('hj').onclick=()=>vai(iso(new Date()));
 $('todos').onclick=()=>{const x=doDia(sel),v=!x.every(e=>e.feito);for(const e of x)if(!!e.feito!==v)muda(e.id,{feito:v})};
 $('cpb').onclick=()=>{const c=$('copia');c.hidden=!c.hidden;$('cpb').setAttribute('aria-expanded',!c.hidden);const d=parse(sel);d.setDate(d.getDate()+7);$('cpd').value=iso(d)};
@@ -524,7 +528,8 @@ $('undo').onclick=()=>{desfaz?.();$('toast').hidden=true};
 addEventListener('pagehide',()=>{for(const id of [...pend.keys()])grava(id)});
 // usado pelo assistente.js
 const atras=(d,n)=>{const x=parse(d);x.setDate(x.getDate()-n);return iso(x)},naFaixa=(d,n)=>[...itens.keys()].map(val).filter(e=>e.dia<d&&e.dia>=atras(d,n));
-window.treino={EX,slug,toast:t=>toast(t),redesenha(){desenha()},marca(d){for(const e of doDia(d))if(!e.feito&&e.grupo!=='esporte')muda(e.id,{feito:true})},sel:()=>sel,noDia:d=>doDia(d),recentes:(d,n)=>new Set(naFaixa(d,n).map(e=>e.nome)),semana:d=>{const c={superior:0,inferior:0,funcional:0};for(const e of naFaixa(d,7))if(e.grupo in c)c[e.grupo]++;return c},
+$('verex').onclick=()=>abreDia(sel);
+window.treino={fechado,EX,slug,toast:t=>toast(t),redesenha(){desenha()},marca(d){for(const e of doDia(d))if(!e.feito&&e.grupo!=='esporte')muda(e.id,{feito:true})},sel:()=>sel,noDia:d=>doDia(d),recentes:(d,n)=>new Set(naFaixa(d,n).map(e=>e.nome)),semana:d=>{const c={superior:0,inferior:0,funcional:0};for(const e of naFaixa(d,7))if(e.grupo in c)c[e.grupo]++;return c},
  async carrega(d){if(d!==sel)vai(d);for(let i=0;i<30&&col&&!pronto;i++)await new Promise(r=>setTimeout(r,50))},
  coloca(d,l,t){return this.colocaV([[d,l]],t)},
  // vários dias de uma vez; x.g é o grupo de um exercício que não está no app
