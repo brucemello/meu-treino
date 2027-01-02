@@ -59,6 +59,7 @@ ${window.nuvem?.on?'<section id="psec"><h3>Aulas com personal</h3><div id="pau">
 ${window.nuvem?.on?'<p style="margin-top:12px">Seu personal usa o app? <a href="aluno.html" style="color:inherit;font-weight:600">Abra Minhas aulas</a> para ver horários, responder reposições e mostrar sua evolução sempre atualizada.</p>':''}<div class="row"><button class="pri" id="pen">Enviar para o personal</button><button id="pco">Copiar código</button></div><p id="pes" role="status" style="margin-top:10px"></p>
 <p class="mut" style="margin-top:10px">O PDF leva nome, idade, sexo, altura, objetivo, medições e treinos. Só recebe quem você escolher. É personal? <a href="personal.html" style="color:inherit;font-weight:600">Abra o painel do personal</a>.</p></section>
 </div></dialog>`);
+$('perfil').firstElementChild.append($('bk'));$('bk').hidden=false;
 // ligação com o personal: digita o código aqui, aceita aqui, e as aulas abrem em seguida
 if(window.nuvem?.on){const N=nuvem,X=$('pau'),fala=t=>$('pam').textContent=t||'',vai=()=>location.href='aluno.html';let cv=null,F=null,U=null;
 const mostra=ou=>{const A=ou===true?null:N.pega('meu-treino-aulas'),h=hoje(),e=A?.l?.find(e=>e.d>=h&&!e.c&&!e.st);fala();

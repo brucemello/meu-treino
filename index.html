@@ -12,7 +12,7 @@
 @font-face{font-family:'Barlow';font-weight:600;font-display:swap;src:url(fontes/barlow-latin-600-normal.woff2) format('woff2')}
 @font-face{font-family:'Barlow Condensed';font-weight:600;font-display:swap;src:url(fontes/barlow-condensed-latin-600-normal.woff2) format('woff2')}
 @font-face{font-family:'Barlow Condensed';font-weight:700;font-display:swap;src:url(fontes/barlow-condensed-latin-700-normal.woff2) format('woff2')}
-html{-webkit-text-size-adjust:100%}:root{padding-top:env(safe-area-inset-top,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}#bk{margin-top:30px;border-top:1px solid var(--line);padding-top:14px}#bk .row{margin-top:10px}#bkin{position:absolute;opacity:0;width:1px;height:1px}#dica{background:var(--soft);padding:12px 14px;border-radius:8px}
+html{-webkit-text-size-adjust:100%}:root{padding-top:env(safe-area-inset-top,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}#bkin{position:absolute;opacity:0;width:1px;height:1px}#dica{background:var(--soft);padding:12px 14px;border-radius:8px}
 :root{color-scheme:light dark;--bg:light-dark(#fff,#17181a);--ink:light-dark(#17181a,#f4f3f0);--mut:light-dark(#5b5d62,#aeb0b5);--line:light-dark(#d9d9d6,#3a3c40);--soft:light-dark(#f3f2ee,#232528);--superior:light-dark(#d3203a,#ee4358);--inferior:light-dark(#1b5bcb,#4d8bf5);--funcional:#f5b700;--esporte:light-dark(#0b8573,#2cc4ae)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -104,8 +104,9 @@ input,select{height:44px;width:100%;border:1.5px solid var(--line);border-radius
 <div id="cal"></div>
 <p class="mut" style="margin-top:10px">Anel fino: treino planejado. Anel médio: feito em parte. Anilha cheia: tudo feito.</p>
 <div id="res"></div>
-<div id="bk"><h3>Cópia de segurança</h3><p class="mut">Além da conta, você pode guardar um arquivo com treinos e perfil. O PDF de "Enviar para o personal" também serve para recuperar.</p>
-<div class="row"><button id="bkf">Salvar cópia</button><button id="bkv">Restaurar cópia</button></div><label class="sr" for="bkin">Arquivo da cópia</label><input type="file" id="bkin" tabindex="-1"><p class="mut" id="bkm" role="status"></p></div>
+<!-- perfil.js leva este bloco para dentro do Perfil -->
+<section id="bk" hidden><h3>Cópia de segurança</h3><p class="mut">Além da conta, você pode guardar um arquivo com treinos e perfil. O PDF de "Enviar para o personal" também serve para recuperar.</p>
+<div class="row"><button id="bkf">Salvar cópia</button><button id="bkv">Restaurar cópia</button></div><label class="sr" for="bkin">Arquivo da cópia</label><input type="file" id="bkin" tabindex="-1"><p class="mut" id="bkm" role="status"></p></section>
 </section>
 <section aria-label="Treino do dia">
 <div class="row sp"><h2 id="dia"></h2><p class="mut" id="prog"></p></div>
