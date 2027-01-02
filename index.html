@@ -408,7 +408,7 @@ $('legenda').onclick=async()=>{const x=feitos(),t=[titulo(x)+(window.sessao?.txt
 if(window.claude?.use)claude.use('downloads').then(d=>salva=d,()=>{});
 // Esporte na lista do dia: os números do relógio e um botão para corrigir.
 function linhaEsp(id){const li=linha(id);li.querySelector('.f').remove();li.querySelector('.cf').remove();li.querySelector('.como').remove();li.insertAdjacentHTML('beforeend','<div class="em"><p></p><button class="cf">Corrigir dados</button></div>');li.querySelector('.cf').onclick=()=>abreEsp(id);return li}
-const NE=['Vôlei','Vôlei de areia','Futvôlei','Futebol','Beach tennis','Tênis','Padel','Basquete','Corrida','Velocity (bike indoor)','Pilates','Yoga','Caminhada','Bicicleta','Natação','Luta','Dança'];let eid=null,evez=0;
+const NE=['Vôlei','Vôlei de areia','Futvôlei','Futebol','Beach tennis','Tênis','Padel','Basquete','Corrida','Bike indoor','Pilates','Yoga','Caminhada','Bicicleta','Natação','Luta','Dança'];let eid=null,evez=0;
 const outro=()=>{$('eol').hidden=$('e-nome').value!=='';};
 function poeEsp(v,lido){if(v.nome){const c=NE.includes(v.nome);$('e-nome').value=c?v.nome:'';$('e-outro').value=c?'':v.nome;outro()}
  const w={h:v.tempo==null?null:Math.floor(v.tempo/60),m:v.tempo==null?null:Math.round(v.tempo%60),kcal:v.kcal,kcalt:v.kcalt,fcm:v.fcm,fcx:v.fcx,dist:v.dist};
