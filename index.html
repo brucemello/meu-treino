@@ -117,6 +117,7 @@ input,select{height:44px;width:100%;border:1.5px solid var(--line);border-radius
 <label class="foto" for="fotoin" id="fotol">Tirar ou escolher foto</label><input type="file" id="fotoin" accept="image/*"> <button id="soresumo">Só o resumo, sem foto</button>
 <div id="cartao" hidden><img id="fotoimg" alt="Imagem com o resumo do treino"><div class="row"><button class="ok" id="fotos">Compartilhar ou salvar</button><button id="legenda">Copiar legenda</button></div><p class="mut" id="fotoav" role="status"></p></div>
 </div>
+<div id="fic"></div>
 <h3 style="margin-top:26px">Treinos prontos</h3>
 <div id="pr"></div>
 <h3 style="margin-top:20px">Ou monte o seu</h3>
@@ -155,6 +156,7 @@ input,select{height:44px;width:100%;border:1.5px solid var(--line);border-radius
 <script src="nuvem.js"></script>
 <script src="aulas.js" defer></script>
 <script src="leitor.js" defer></script>
+<script src="assistente.js" defer></script>
 <script src="perfil.js" defer></script>
 <script>
 {
@@ -261,7 +263,8 @@ inferior|Glúteo e panturrilha|Elevação de quadril unilateral||Deitado de cost
 superior|Ombro|Remada alta com barra W||Em pé, segure a barra W nas partes inclinadas, à frente das coxas.|Puxe rente ao corpo até a altura do peito, com os cotovelos para cima.|Desça devagar. Pare se o ombro incomodar.
 inferior|Coxa|Afundo pliométrico||Comece em afundo, com o tronco reto.|Salte e troque as pernas no ar.|Amorteça a queda dobrando os joelhos e emende o próximo salto.
 funcional|Dinâmico|Elevação de quadril com toque nos pés||Mãos no chão atrás do corpo, pés apoiados e quadril alto.|Chute uma perna para cima e toque o pé com a mão do lado contrário.|Volte com o quadril alto e troque de lado.
-funcional|Abdômen|Pallof press||De lado para a polia, segure o cabo com as duas mãos na frente do peito.|Estique os braços à frente sem deixar o cabo girar o seu tronco.|Volte devagar, com o abdômen contraído o tempo todo. Faça os dois lados.`.split('\n').map(l=>{const[g,f,n,t,...p]=l.split('|');return{g,f,n,t:!!t,p}});
+funcional|Abdômen|Pallof press||De lado para a polia, segure o cabo com as duas mãos na frente do peito.|Estique os braços à frente sem deixar o cabo girar o seu tronco.|Volte devagar, com o abdômen contraído o tempo todo. Faça os dois lados.
+superior|Costas|Remada unilateral com halter||Joelho e mão do mesmo lado apoiados no banco, coluna reta e o halter na outra mão.|Puxe o halter em direção ao quadril, com o cotovelo rente ao corpo.|Desça devagar até esticar o braço. As repetições são por lado.`.split('\n').map(l=>{const[g,f,n,t,...p]=l.split('|');return{g,f,n,t:!!t,p}});
 const acha=n=>EX.find(e=>e.n===n);
 const PR=[['Mobilidade + trabalho funcional',['Mobilidade de quadril','Mobilidade de tornozelo','Agachamento livre','Subida no caixote com halteres','Elevação de quadril unilateral','Remada alta com barra W','Afundo pliométrico','Elevação de quadril com toque nos pés','Panturrilha sentado','Pallof press'],
  // blocos na ordem do treino: [título, descanso, [séries, repetições, observação]...]
@@ -466,6 +469,13 @@ $('cpok').onclick=async()=>{const d=$('cpd').value;if(!d||d===sel)return toast('
  $('cpok').disabled=false};
 $('undo').onclick=()=>{desfaz?.();$('toast').hidden=true};
 addEventListener('pagehide',()=>{for(const id of [...pend.keys()])grava(id)});
+// usado pelo assistente.js
+const atras=(d,n)=>{const x=parse(d);x.setDate(x.getDate()-n);return iso(x)},naFaixa=(d,n)=>[...itens.keys()].map(val).filter(e=>e.dia<d&&e.dia>=atras(d,n));
+window.treino={EX,slug,sel:()=>sel,noDia:d=>doDia(d),recentes:(d,n)=>new Set(naFaixa(d,n).map(e=>e.nome)),semana:d=>{const c={superior:0,inferior:0,funcional:0};for(const e of naFaixa(d,7))if(e.grupo in c)c[e.grupo]++;return c},
+ async carrega(d){if(d!==sel)vai(d);for(let i=0;i<30&&col&&!pronto;i++)await new Promise(r=>setTimeout(r,50))},
+ coloca(d,l,t){return this.colocaV([[d,l]],t)},
+ // vários dias de uma vez; x.g é o grupo de um exercício que não está no app
+ async colocaV(v,t){const novos=[],g0=gru;for(const[d,l]of v){await this.carrega(d);const antes=new Set(doDia(d).map(e=>e.id));for(const[n,{g,...x}]of l){if(g)gru=g;await poe(n,d,true,x);gru=g0}novos.push(...doDia(d).filter(e=>!antes.has(e.id)).map(e=>e.id))}if(v.length>1)await this.carrega(v[0][0]);toast(t,()=>{for(const id of novos){pend.delete(id);itens.delete(id);if(col)enfila(id,()=>col.doc(id).delete()).catch(falha)}desenha()});$('dia').scrollIntoView({block:'start'})}};
 desenha();doWidget();addEventListener('hashchange',doWidget);
 (async()=>{try{if(window.claude?.use){const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);const id=await user?.id();if(db&&id)col=db.collection('data/users/'+id)}}catch{}
  carregando=false;if(col)assina();else{aviso('Aqui os treinos não ficam salvos. Abra a página conectado à sua conta para guardar.');desenha()}})();

@@ -25,6 +25,8 @@ async function sinc(uid){if(andando)return andando.then(()=>sinc(uid));return an
  const L=local().itens,A={...(R.apag||{})},M={...(R.itens||{})};for(const[k,t]of Object.entries(pega(APG)||{}))A[k]=Math.max(A[k]||0,t);for(const[k,x]of Object.entries(L))if(!M[k]||(x._t||0)>=(M[k]._t||0))M[k]=x;for(const k in A)if(M[k]){if(A[k]>=(M[k]._t||0))delete M[k];else delete A[k]}
  const s=x=>JSON.stringify(Object.keys(x).sort().map(k=>[k,x[k]]));let mudou=false;if(s(M)!==s(L)){guarda('meu-treino-v1',M);mudou=true}guarda(APG,A);
  const c=pega(FL);if(!c.perf&&!R.perf&&(c.copia===true&&'hc'in c||R.perfil)){c.perf={v:true,t:1};guarda(FL,c)}const pf=(R.perf?.t||0)>(c.perf?.t||0)?R.perf:c.perf,N={itens:M,apag:A,...(pf?{perf:pf}:{})};
+ // fichas guardadas: vale a mudança mais nova de cada uma
+ {const lp=pega('meu-treino-planos')||{},P={...(R.planos||{})};for(const[k,x]of Object.entries(lp))if(!P[k]||(x.t||0)>=(P[k].t||0))P[k]=x;if(Object.keys(P).length)N.planos=P;if(s(P)!==s(lp)){guarda('meu-treino-planos',P);dispatchEvent(new Event('planos'))}}
  if(pf?.v){const lp=local().perfil,lt=pega(PT)||0,rt=R.pt||0,rp=R.perfil;let p=lp;if(rp&&rt>lt)p=rp;else if(rp&&!lt&&!rt)p={p:{...rp.p,...lp.p},m:{...rp.m,...lp.m}};if(JSON.stringify(p)!==JSON.stringify(lp)){guarda('meu-treino-perfil-v1',p);guarda(PT,rt||Date.now());mudou=true}N.perfil=p;N.pt=Math.max(lt,rt)}
  if(mudou)dispatchEvent(new Event('treinos-nuvem'));const j=JSON.stringify(N);if(!d||j!==d.json){if(j.length>88e4)throw{code:'cheio'};await F.poe('copias/'+uid,{json:j,em:agora()})}guarda(FL,{...pega(FL),...(pf?{perf:pf}:{}),em:Date.now()});dispatchEvent(new Event('treinos-salvos'))})().finally(()=>andando=null)}
 async function envia(uid){const o=pega(FL);if(!o||o.uid!==uid)return;const F=await liga(),L=local();

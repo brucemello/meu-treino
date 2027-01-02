@@ -13,12 +13,13 @@ async function entrega(nome,blob){const a=new File([blob],nome,{type:blob.type})
  const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download=nome;l.click();setTimeout(()=>URL.revokeObjectURL(l.href),60000)}
 window.claude={use:async n=>n==='db'?{collection:()=>col}:n==='user'?{id:async()=>'eu'}:n==='downloads'?{save:({filename,data})=>entrega(filename,data)}:null};
 window.copia={
- async faz(){const d=new Date(),n='meu-treino-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.json';await entrega(n,new Blob([JSON.stringify({app:'meu-treino',itens:Object.fromEntries(mapa),perfil:window.perfil?.dados()})],{type:'application/json'}))},
+ async faz(){const d=new Date(),n='meu-treino-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.json';await entrega(n,new Blob([JSON.stringify({app:'meu-treino',itens:Object.fromEntries(mapa),perfil:window.perfil?.dados(),planos:JSON.parse(localStorage.getItem('meu-treino-planos')||'{}')})],{type:'application/json'}))},
  async volta(arq){const t=await arq.text();let j=t.includes('MEUTREINO')?await analise.decodifica(t):JSON.parse(t);
   // também recupera pelo arquivo ou PDF de "Enviar para o personal"; pula o que já está neste celular
   if(j?.app==='meu-treino-aluno'){const tem=new Set([...mapa.values()].map(d=>[d.dia,d.grupo,d.nome].join('|'))),o={};(Array.isArray(j.itens)?j.itens:[]).forEach((d,i)=>{if(!tem.has([d?.dia,d?.grupo,d?.nome].join('|')))o['rec-'+d?.dia+'-'+i]={...d,un:'min',ord:i}});j={app:'meu-treino',itens:o,perfil:{p:j.p,m:j.m}}}
   if(j?.app!=='meu-treino'||typeof j.itens!=='object')throw 0;let n=0;
-  for(const[id,d]of Object.entries(j.itens)){if(!d||!/^\d{4}-\d\d-\d\d$/.test(d.dia)||typeof d.nome!=='string'||!['superior','inferior','funcional','esporte'].includes(d.grupo))continue;const x={dia:d.dia,mes:d.dia.slice(0,7),grupo:d.grupo,nome:d.nome.slice(0,60),un:d.un==='s'?'s':'min',feito:!!d.feito,ord:+d.ord||0};for(const k of['series','reps','carga','tempo',...(d.grupo==='esporte'?['kcal','kcalt','fcm','fcx','dist']:[])])x[k]=typeof d[k]==='number'?d[k]:null;for(const[k,n]of[['bloco',40],['desc',120],['nota',120]])if(typeof d[k]==='string'&&d[k])x[k]=d[k].slice(0,n);mapa.set(id,{...x,_t:Date.now()});n++}
+  for(const[id,d]of Object.entries(j.itens)){if(!d||!/^\d{4}-\d\d-\d\d$/.test(d.dia)||typeof d.nome!=='string'||!['superior','inferior','funcional','esporte'].includes(d.grupo))continue;const x={dia:d.dia,mes:d.dia.slice(0,7),grupo:d.grupo,nome:d.nome.slice(0,60),un:d.un==='s'?'s':'min',feito:!!d.feito,ord:+d.ord||0};for(const k of['series','reps','carga','tempo',...(d.grupo==='esporte'?['kcal','kcalt','fcm','fcx','dist']:[])])x[k]=typeof d[k]==='number'?d[k]:null;for(const[k,n]of[['bloco',40],['desc',120],['nota',220]])if(typeof d[k]==='string'&&d[k])x[k]=d[k].slice(0,n);mapa.set(id,{...x,_t:Date.now()});n++}
+  if(j.planos&&window.assistente)assistente.recebe(j.planos);
   grava();avisa();window.perfil?.restaura(j.perfil);return{n,p:!!j.perfil}}};
 navigator.storage?.persist?.();
 }
